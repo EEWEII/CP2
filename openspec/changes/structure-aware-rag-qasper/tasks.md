@@ -66,7 +66,7 @@ Priority tags follow proposal.md: [MUST], [SHOULD], [COULD]. Week numbers follow
 
 ## 9. Parser robustness, RQ4 (week 3) [SHOULD, only if kept at 8.5]
 
-- [ ] 9.1 Implement the PDF parsing adapter for the chosen parser into the document model: references excluded, errors for non-PDF and no-text files, cache by content hash. Also implement the plain-text fallback. Verify with tests on 2 sample PDFs and on an invalid file.
+- [ ] 9.1 Implement the PDF parsing adapter for Docling (the parser chosen in 5.5) into the document model, following the D9 adapter rules: references excluded, front matter dropped, errors for non-PDF and no-text files, cache by content hash. Add `docling` to `pyproject.toml` and the CUDA `torchvision` to the README setup. Also implement the plain-text fallback. Verify with tests on 2 sample PDFs, on an invalid file, and on a PDF whose author and affiliation lines must not appear as body paragraphs.
 - [ ] 9.2 Download arXiv PDFs for a 50-100 paper test subset and record any download failures. Verify with a manifest listing the downloaded and failed ids.
 - [ ] 9.3 Implement the locatable-evidence check and recall normalised by locatable evidence, with unlocatable counts. Verify with a test where evidence missing from the parsed text is excluded and counted.
 - [ ] 9.4 Run Level 1 for {QASPER, parser, plain text} x {`F`, `SEC+H`} on the subset. Verify that 6 completed run directories exist and that unlocatable-evidence rates are reported.

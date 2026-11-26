@@ -72,7 +72,7 @@ Chunk(id, doc_id, strategy, index, text, prefix, n_tokens, provenance: [(section
 `embed_text = prefix + "\n" + text`, or just `text` when there is no prefix.
 
 - The abstract becomes section 0, named `Abstract`.
-- `source` is `pdf-parser` for both GROBID and Docling output. The parser actually used is recorded in the run config, not in the label.
+- `source` is `pdf-parser` for parser output (Docling, chosen in the D9 spike). The parser and its version are recorded in the run config, not in the label.
 - `embed_text` can differ from `text`. For example, `SEC+H` adds a heading prefix that is embedded but not counted as paper content.
 - Joining the provenance span texts with a blank line (`\n\n`) gives `text` exactly. A span with `paragraph_index = -1` points into the section heading (`Section.name`), because `F` and `SEM` chunks contain heading lines.
 - Provenance lets the app show exact source locations and lets evaluation trace chunks back to paragraphs.
@@ -167,12 +167,15 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 
 ### D9. PDF parsing for the app and for RQ4
 
-- **Spike, time-boxed to half a day.** Parse about 5 QASPER papers with:
-  - GROBID: the Docker image, returning TEI XML.
-  - Docling: `pip install`.
-
-  Compare heading accuracy, paragraph boundaries, noise (headers, footers, references), Windows setup effort, and speed. Choose one parser for the app. Docling is the fallback if Docker is a problem.
-- Both parsers map into the D2 document model with `source = "pdf-parser"`, and the parser name is recorded in the run config. References and appendix sections are dropped after the `References` heading.
+- **Spike (done, `docs/parser-spike.md`).** Five validation papers (latest arXiv PDFs) were parsed with GROBID 0.9.1 (`grobid/grobid:0.9.1-crf` in Docker; the deep-learning `-full` image was not tried because Docker Desktop has 8 GB of memory) and with Docling 2.154.0 on the GPU, and compared with the QASPER full text.
+  - Docling kept more paragraphs intact (0.84 vs 0.75), found more headings (recall 0.81 vs 0.77), and had less noise (token share 0.18 vs 0.26).
+  - GROBID was faster (1.6 vs about 5.5 s per paper) and finds titles natively.
+- **Chosen parser: Docling** (`docling==2.154.0`). It needs no Docker server for the app, and it installs next to the pinned stack without conflicts. `torchvision` must come from the CUDA index (`0.29.1+cu130`); the PyPI wheel is CPU-only. The cost is a large dependency tree, a one-time model load per process (about 11 s), and slower parsing.
+- **Adapter rules** (Docling to the D2 model, `source = "pdf-parser"`):
+  - `section_header` items start sections; `text`, `paragraph` and `list_item` items become paragraphs; `caption` items become captions; page headers and footers are dropped.
+  - When there is no `title` item, the first `section_header` before `Abstract` is the title. Only the short front-matter lines under it (author names, affiliations, e-mails) are dropped. Body text that reading-order errors place before `Abstract` is kept.
+  - Everything from the `References` heading onward, including appendices, is dropped.
+  - OCR is off; a PDF without extractable text is reported as an error (paper-parsing spec).
 - **Plain-text fallback.** PyMuPDF text with no structure, where only `F` and `SEM` apply. This is also the "no structure" condition in RQ4.
 
 ### D10. RQ4 parser robustness (SHOULD, decided at the week-2 checkpoint)
@@ -204,7 +207,7 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 
 | Week | Work |
 |---|---|
-| 1 | QASPER loader + document model, the 5 chunkers + tests, dense retrieval, the coverage metric, first Level 1 numbers on validation, parser spike |
+| 1 | QASPER loader + document model, the 5 chunkers + tests, dense retrieval, the coverage metric, first Level 1 numbers on validation, parser spike (Docling chosen) |
 | 2 | Tuning on validation, the DeepSeek generator + cache, the Answer F1 evaluator, Level 2 runs, BM25. **Checkpoint:** if the Level 1 and Level 2 test results are done, RQ4 stays in scope; otherwise it moves to future work. Start writing the methods and experimental-setup chapters. |
 | 3 | Streamlit app, RQ4 (if kept), significance tests, analysis tables and plots |
 | 4 | Thesis writing, case demonstrations, buffer |
@@ -218,7 +221,7 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 - [Some gold evidence entries are section headings, which `SEC`/`SEC+H` content never contains] → Removed from Level 1 evidence and counted (D5).
 - [`SEM` depends on hyperparameters and can look weak because of bad tuning] → Tune it on validation with the same effort as `SEC`.
 - [DeepSeek rate limits, outages, or model updates] → Resumable cached runs. Record the model name and run date in the config. Freeze the cache after the test runs.
-- [GROBID on Windows needs Docker] → Docling fallback (D9).
+- [The PDF parser loses structure: reading-order errors in two-column layouts, front matter, figure text] → Docling chosen for its paragraph and heading quality (D9). Adapter rules handle the title and front matter, and RQ4 normalises recall by locatable evidence (D10).
 - [In RQ4, arXiv PDF versions can differ from QASPER text] → Findable-evidence normalisation, with excluded counts reported (D10).
 - [The four-week schedule may slip] → The week-2 checkpoint drops RQ4 first, then BM25. MUST items are protected.
 - [Within-paper retrieval does not show corpus-scale behaviour] → Stated as a limitation and listed as future work.
@@ -226,5 +229,4 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 ## Open Questions
 
 - Final default values for the `SEC` target size, the `F` window, and the `SEM` percentile. These come out of validation tuning and do not change the design.
-- GROBID or Docling. Settled by the D9 spike; both map to the same document model.
 - The exact DeepSeek model version available at run time. It is recorded in run configs.

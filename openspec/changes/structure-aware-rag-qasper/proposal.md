@@ -72,5 +72,5 @@ None. No specs exist yet.
   - An embedding model (default `bge-base-en-v1.5`) running on the local RTX 4070 Laptop GPU (8 GB).
   - A BM25 library.
   - The DeepSeek API (needs an API key; cost is expected to be small and kept low through caching).
-  - A PDF parser chosen by a short spike: GROBID via Docker vs Docling.
+  - A PDF parser chosen by a short spike between GROBID (Docker) and Docling: Docling (`docling`, run on the local GPU), see `docs/parser-spike.md`.
 - **Timeline**: about four weeks, with a checkpoint at the end of week 2 that decides whether RQ4 stays in scope.

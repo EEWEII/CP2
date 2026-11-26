@@ -39,6 +39,10 @@ The system SHALL parse a research-paper PDF into a structured document with sour
 - **WHEN** a parsed PDF contains a section headed "References"
 - **THEN** neither that section nor any section after it appears in the document
 
+#### Scenario: Front matter is not body text
+- **WHEN** a parsed PDF has author names, affiliations, and e-mail addresses under its title
+- **THEN** the document's title is the paper title, and those lines do not appear as body paragraphs
+
 ### Requirement: Plain-text fallback
 The system SHALL be able to extract a PDF as plain text into a document with source `plaintext`, containing a single section with no structural headings. This serves as the no-structure condition.
 
