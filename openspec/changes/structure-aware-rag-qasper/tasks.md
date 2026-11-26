@@ -10,10 +10,10 @@ Priority tags follow proposal.md: [MUST], [SHOULD], [COULD]. Week numbers follow
 
 ## 2. Document model and QASPER loading (week 1) [MUST]
 
-- [ ] 2.1 Implement the structured document model (document, section, paragraph, captions, source label) from design D2. Verify with unit tests covering ordering and the index fields.
-- [ ] 2.2 Implement the QASPER loader for the train/validation/test splits, converting records into documents: abstract as section 0, empty paragraphs skipped, captions kept separately. Verify with tests on a small fixture record, and by checking that the validation split loads 281 papers and 1,005 questions.
-- [ ] 2.3 Implement QASPER question/answer access: answer type per annotator, textual evidence vs `FLOAT SELECTED` evidence, unanswerable flags. Verify with tests on fixture questions of all four answer types.
-- [ ] 2.4 Write `docs/data.md` describing the document model and the QASPER field mapping. Verify that it matches the loader's behaviour on the fixture.
+- [x] 2.1 Implement the structured document model (document, section, paragraph, captions, source label) from design D2. Verify with unit tests covering ordering and the index fields.
+- [x] 2.2 Implement the QASPER loader for the train/validation/test splits, converting records into documents: abstract as section 0, empty paragraphs skipped, captions kept separately. Verify with tests on a small fixture record, and by checking that the validation split loads 281 papers and 1,005 questions.
+- [x] 2.3 Implement QASPER question/answer access: answer type per annotator, textual evidence vs `FLOAT SELECTED` evidence, unanswerable flags. Verify with tests on fixture questions of all four answer types.
+- [x] 2.4 Write `docs/data.md` describing the document model and the QASPER field mapping. Verify that it matches the loader's behaviour on the fixture.
 
 ## 3. Chunking strategies (week 1) [MUST]
 

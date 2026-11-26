@@ -1,0 +1,107 @@
+{
+  "id": "0000.00001",
+  "title": "A Synthetic Paper on Testing",
+  "abstract": "We study unit tests for loaders. Tests catch bugs early.",
+  "full_text": {
+    "section_name": ["Introduction", "Method", "Method ::: Encoder", null, "Results"],
+    "paragraphs": [
+      ["Intro paragraph one is about English data.", "", "Intro paragraph two."],
+      [],
+      ["  The encoder uses BERT.  ", "   "],
+      ["A paragraph under a section without a name."],
+      ["We report an F1 of 0.9 in Table 1."]
+    ]
+  },
+  "qas": {
+    "question": [
+      "Which encoder do they use?",
+      "Do they evaluate on English data?",
+      "Who funded the work?",
+      "How well does the model do?"
+    ],
+    "question_id": ["q-extractive", "q-yes-no", "q-unanswerable", "q-abstractive"],
+    "nlp_background": ["", "", "", ""],
+    "topic_background": ["", "", "", ""],
+    "paper_read": ["", "", "", ""],
+    "search_query": ["", "", "", ""],
+    "question_writer": ["w0", "w0", "w0", "w0"],
+    "answers": [
+      {
+        "answer": [
+          {
+            "unanswerable": false,
+            "extractive_spans": ["BERT", "the encoder"],
+            "yes_no": null,
+            "free_form_answer": "",
+            "evidence": ["  The encoder uses BERT.  "],
+            "highlighted_evidence": ["The encoder uses BERT."]
+          },
+          {
+            "unanswerable": false,
+            "extractive_spans": [],
+            "yes_no": null,
+            "free_form_answer": "a BERT encoder",
+            "evidence": ["  The encoder uses BERT.  ", "FLOAT SELECTED: Table 1: Results."],
+            "highlighted_evidence": ["The encoder uses BERT."]
+          }
+        ],
+        "annotation_id": ["a-ext-1", "a-ext-2"],
+        "worker_id": ["k1", "k2"]
+      },
+      {
+        "answer": [
+          {
+            "unanswerable": false,
+            "extractive_spans": [],
+            "yes_no": true,
+            "free_form_answer": "",
+            "evidence": ["Intro paragraph one is about English data."],
+            "highlighted_evidence": ["about English data"]
+          },
+          {
+            "unanswerable": false,
+            "extractive_spans": [],
+            "yes_no": false,
+            "free_form_answer": "",
+            "evidence": ["FLOAT SELECTED: Table 1: Results."],
+            "highlighted_evidence": []
+          }
+        ],
+        "annotation_id": ["a-yn-1", "a-yn-2"],
+        "worker_id": ["k1", "k2"]
+      },
+      {
+        "answer": [
+          {
+            "unanswerable": true,
+            "extractive_spans": [],
+            "yes_no": null,
+            "free_form_answer": "",
+            "evidence": [],
+            "highlighted_evidence": []
+          }
+        ],
+        "annotation_id": ["a-un-1"],
+        "worker_id": ["k1"]
+      },
+      {
+        "answer": [
+          {
+            "unanswerable": false,
+            "extractive_spans": [],
+            "yes_no": null,
+            "free_form_answer": "It reaches an F1 of 0.9.",
+            "evidence": ["FLOAT SELECTED: Table 1: Results."],
+            "highlighted_evidence": []
+          }
+        ],
+        "annotation_id": ["a-abs-1"],
+        "worker_id": ["k1"]
+      }
+    ]
+  },
+  "figures_and_tables": {
+    "caption": ["Figure 1: Architecture of the system.", "Table 1: Results."],
+    "file": ["1-Figure1-1.png", "2-Table1-1.png"]
+  }
+}

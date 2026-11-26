@@ -36,3 +36,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Tests marked `data` need the QASPER download; run them with `pytest -m data`.
+addopts = "-m 'not data'"
+markers = ["data: needs the full QASPER dataset (downloaded from Hugging Face)"]
