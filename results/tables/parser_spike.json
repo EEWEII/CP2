@@ -1,0 +1,343 @@
+{
+  "papers": [
+    {
+      "paper_id": "1503.00841",
+      "title": "Robustly Leveraging Prior Knowledge in Text Classification",
+      "grobid": {
+        "seconds": 1.4,
+        "title_match": true,
+        "qasper_sections": 14,
+        "parsed_sections": 17,
+        "heading_recall": 0.8571428571428571,
+        "heading_precision": 0.7058823529411765,
+        "missed_headings": [
+          "learning from labeled features",
+          "the influence of λ lambda"
+        ],
+        "extra_headings": [
+          "labeled features",
+          "regularization associated with neutral features",
+          "regularization with kl divergence",
+          "regularization with maximum entropy principle",
+          "the influence of λ"
+        ],
+        "qasper_paragraphs": 70,
+        "parsed_paragraphs": 63,
+        "paragraphs_intact": 0.7571428571428571,
+        "text_recall": 0.8857142857142857,
+        "evidence_entries": 11,
+        "evidence_locatable": 1.0,
+        "noise_token_share": 0.003735632183908046,
+        "chunks": {
+          "F": 22,
+          "SEC+H": 28
+        }
+      },
+      "docling": {
+        "seconds": 2.6,
+        "title_match": true,
+        "qasper_sections": 14,
+        "parsed_sections": 18,
+        "heading_recall": 0.9285714285714286,
+        "heading_precision": 0.7222222222222222,
+        "missed_headings": [
+          "the influence of λ lambda"
+        ],
+        "extra_headings": [
+          "labeled features",
+          "regularization associated with neutral features",
+          "regularization with kl divergence",
+          "regularization with maximum entropy principle",
+          "the influence of λ"
+        ],
+        "qasper_paragraphs": 70,
+        "parsed_paragraphs": 72,
+        "paragraphs_intact": 0.7857142857142857,
+        "text_recall": 0.9142857142857143,
+        "evidence_entries": 11,
+        "evidence_locatable": 1.0,
+        "noise_token_share": 0.006258503401360544,
+        "chunks": {
+          "F": 24,
+          "SEC+H": 28
+        }
+      }
+    },
+    {
+      "paper_id": "1712.05999",
+      "title": "Characterizing Political Fake News in Twitter by its Meta-Data",
+      "grobid": {
+        "seconds": 1.5,
+        "title_match": true,
+        "qasper_sections": 11,
+        "parsed_sections": 13,
+        "heading_recall": 0.9090909090909091,
+        "heading_precision": 0.7692307692307693,
+        "missed_headings": [
+          "author disclosure statement"
+        ],
+        "extra_headings": [
+          "h1a",
+          "h1b",
+          "h2c"
+        ],
+        "qasper_paragraphs": 51,
+        "parsed_paragraphs": 74,
+        "paragraphs_intact": 0.803921568627451,
+        "text_recall": 0.8627450980392157,
+        "evidence_entries": 12,
+        "evidence_locatable": 0.75,
+        "noise_token_share": 0.19427119427119427,
+        "chunks": {
+          "F": 28,
+          "SEC+H": 35
+        }
+      },
+      "docling": {
+        "seconds": 2.6,
+        "title_match": true,
+        "qasper_sections": 11,
+        "parsed_sections": 11,
+        "heading_recall": 1.0,
+        "heading_precision": 1.0,
+        "missed_headings": [],
+        "extra_headings": [],
+        "qasper_paragraphs": 51,
+        "parsed_paragraphs": 75,
+        "paragraphs_intact": 0.8627450980392157,
+        "text_recall": 0.8823529411764706,
+        "evidence_entries": 12,
+        "evidence_locatable": 0.75,
+        "noise_token_share": 0.16434187167131625,
+        "chunks": {
+          "F": 25,
+          "SEC+H": 31
+        }
+      }
+    },
+    {
+      "paper_id": "1904.01548",
+      "title": "Understanding language-elicited EEG data by predicting it from a fine-tuned language model",
+      "grobid": {
+        "seconds": 1.8,
+        "title_match": true,
+        "qasper_sections": 7,
+        "parsed_sections": 8,
+        "heading_recall": 0.7142857142857143,
+        "heading_precision": 0.625,
+        "missed_headings": [
+          "acknowledgments",
+          "appendix"
+        ],
+        "extra_headings": [
+          "joint training benefits erp component prediction",
+          "relationship between behavioral data and erps",
+          "results"
+        ],
+        "qasper_paragraphs": 10,
+        "parsed_paragraphs": 35,
+        "paragraphs_intact": 0.7,
+        "text_recall": 0.8,
+        "evidence_entries": 1,
+        "evidence_locatable": 1.0,
+        "noise_token_share": 0.6788008565310493,
+        "chunks": {
+          "F": 36,
+          "SEC+H": 32
+        }
+      },
+      "docling": {
+        "seconds": 10.6,
+        "title_match": true,
+        "qasper_sections": 7,
+        "parsed_sections": 8,
+        "heading_recall": 0.8571428571428571,
+        "heading_precision": 0.75,
+        "missed_headings": [
+          "appendix"
+        ],
+        "extra_headings": [
+          "method",
+          "results"
+        ],
+        "qasper_paragraphs": 10,
+        "parsed_paragraphs": 35,
+        "paragraphs_intact": 0.9,
+        "text_recall": 0.9,
+        "evidence_entries": 1,
+        "evidence_locatable": 1.0,
+        "noise_token_share": 0.6242123353064731,
+        "chunks": {
+          "F": 33,
+          "SEC+H": 29
+        }
+      }
+    },
+    {
+      "paper_id": "1910.06036",
+      "title": "Improving Question Generation With to the Point Context",
+      "grobid": {
+        "seconds": 1.7,
+        "title_match": true,
+        "qasper_sections": 19,
+        "parsed_sections": 15,
+        "heading_recall": 0.6842105263157895,
+        "heading_precision": 0.8666666666666667,
+        "missed_headings": [
+          "acknowledgments",
+          "answer aware encoder",
+          "decoder",
+          "gated attention mechanism",
+          "overview",
+          "training and inference"
+        ],
+        "extra_headings": [
+          "our proposed model",
+          "results and analysis"
+        ],
+        "qasper_paragraphs": 50,
+        "parsed_paragraphs": 66,
+        "paragraphs_intact": 0.64,
+        "text_recall": 0.92,
+        "evidence_entries": 6,
+        "evidence_locatable": 1.0,
+        "noise_token_share": 0.21912809679277895,
+        "chunks": {
+          "F": 36,
+          "SEC+H": 38
+        }
+      },
+      "docling": {
+        "seconds": 4.2,
+        "title_match": true,
+        "qasper_sections": 19,
+        "parsed_sections": 17,
+        "heading_recall": 0.6842105263157895,
+        "heading_precision": 0.7647058823529411,
+        "missed_headings": [
+          "answer aware encoder",
+          "decoder",
+          "dual copy mechanism",
+          "gated attention mechanism",
+          "overview",
+          "training and inference"
+        ],
+        "extra_headings": [
+          "experimental setting",
+          "n ary relations",
+          "our proposed model",
+          "results and analysis"
+        ],
+        "qasper_paragraphs": 50,
+        "parsed_paragraphs": 76,
+        "paragraphs_intact": 0.64,
+        "text_recall": 0.94,
+        "evidence_entries": 6,
+        "evidence_locatable": 0.8333333333333334,
+        "noise_token_share": 0.09632303180690277,
+        "chunks": {
+          "F": 30,
+          "SEC+H": 36
+        }
+      }
+    },
+    {
+      "paper_id": "2004.04721",
+      "title": "Translation Artifacts in Cross-lingual Transfer Learning",
+      "grobid": {
+        "seconds": 1.8,
+        "title_match": true,
+        "qasper_sections": 27,
+        "parsed_sections": 20,
+        "heading_recall": 0.6666666666666666,
+        "heading_precision": 0.9,
+        "missed_headings": [
+          "acknowledgments",
+          "annotation artifacts",
+          "cross lingual transfer learning",
+          "future evaluation should better account for translation artifacts",
+          "improvements previously attributed to data augmentation should be reconsidered",
+          "natural language inference nli",
+          "the cross lingual transfer gap on xnli was overestimated",
+          "the potential of translate test was underestimated",
+          "translationese"
+        ],
+        "extra_headings": [
+          "fine tune a multilingual model on all machine translated training sets translate train all",
+          "related work"
+        ],
+        "qasper_paragraphs": 38,
+        "parsed_paragraphs": 45,
+        "paragraphs_intact": 0.868421052631579,
+        "text_recall": 0.9473684210526315,
+        "evidence_entries": 7,
+        "evidence_locatable": 1.0,
+        "noise_token_share": 0.22032450896669514,
+        "chunks": {
+          "F": 40,
+          "SEC+H": 40
+        }
+      },
+      "docling": {
+        "seconds": 7.3,
+        "title_match": true,
+        "qasper_sections": 27,
+        "parsed_sections": 17,
+        "heading_recall": 0.5925925925925926,
+        "heading_precision": 0.9411764705882353,
+        "missed_headings": [
+          "annotation artifacts",
+          "cross lingual transfer learning",
+          "future evaluation should better account for translation artifacts",
+          "improvements previously attributed to data augmentation should be reconsidered",
+          "multilingual benchmarks",
+          "natural language inference nli",
+          "overcoming the cross lingual gap is not what makes translate train work",
+          "question answering qa",
+          "the cross lingual transfer gap on xnli was overestimated",
+          "the potential of translate test was underestimated",
+          "translationese"
+        ],
+        "extra_headings": [
+          "related work"
+        ],
+        "qasper_paragraphs": 38,
+        "parsed_paragraphs": 39,
+        "paragraphs_intact": 1.0,
+        "text_recall": 1.0,
+        "evidence_entries": 7,
+        "evidence_locatable": 1.0,
+        "noise_token_share": 0.01511500547645126,
+        "chunks": {
+          "F": 30,
+          "SEC+H": 33
+        }
+      }
+    }
+  ],
+  "means": {
+    "grobid": {
+      "seconds": 1.6400000000000001,
+      "heading_recall": 0.7662793347003872,
+      "heading_precision": 0.7733559577677225,
+      "paragraphs_intact": 0.7538970956803774,
+      "text_recall": 0.8831655609612266,
+      "evidence_locatable": 0.95,
+      "noise_token_share": 0.26325205774912513,
+      "title_match": 5,
+      "papers": 5
+    },
+    "docling": {
+      "seconds": 5.46,
+      "heading_recall": 0.8125034809245335,
+      "heading_precision": 0.8356209150326798,
+      "paragraphs_intact": 0.8376918767507003,
+      "text_recall": 0.9273277310924369,
+      "evidence_locatable": 0.9166666666666667,
+      "noise_token_share": 0.1812501495325008,
+      "title_match": 5,
+      "papers": 5
+    }
+  },
+  "docling_warmup_seconds": 11.2
+}
