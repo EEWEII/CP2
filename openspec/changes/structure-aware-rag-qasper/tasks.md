@@ -4,9 +4,9 @@ Priority tags follow proposal.md: [MUST], [SHOULD], [COULD]. Week numbers follow
 
 ## 1. Project setup (week 1) [MUST]
 
-- [ ] 1.1 Create the repository layout (`src/sarag/`, `experiments/configs/`, `app/`, `tests/`, `results/`, `cache/`), `pyproject.toml` with pinned dependencies, and `.gitignore` covering `results/` raw outputs, `cache/`, and `.env`. Verify with `pip install -e .` succeeding in a fresh Python 3.11 venv.
-- [ ] 1.2 Install PyTorch with CUDA and check GPU access. Verify with a one-line check that prints `True` for CUDA availability and the RTX 4070 device name.
-- [ ] 1.3 Add a config loader for YAML experiment configs, plus a run-directory helper that saves the resolved config. Verify with a unit test that loads a sample config and writes `config.yaml` into a new run directory.
+- [x] 1.1 Create the repository layout (`src/sarag/`, `experiments/configs/`, `app/`, `tests/`, `results/`, `cache/`), `pyproject.toml` with pinned dependencies, and `.gitignore` covering `results/` raw outputs, `cache/`, and `.env`. Verify with `pip install -e .` succeeding in a fresh Python 3.11 venv.
+- [x] 1.2 Install PyTorch with CUDA and check GPU access. Verify with a one-line check that prints `True` for CUDA availability and the RTX 4070 device name.
+- [x] 1.3 Add a config loader for YAML experiment configs, plus a run-directory helper that saves the resolved config. Verify with a unit test that loads a sample config and writes `config.yaml` into a new run directory.
 
 ## 2. Document model and QASPER loading (week 1) [MUST]
 

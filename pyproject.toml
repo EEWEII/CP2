@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sarag"
+version = "0.1.0"
+description = "Structure-aware chunking for retrieval-augmented question answering over NLP research papers (QASPER)."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+# Exact pins for reproducibility (design D12).
+# torch must be installed from the CUDA index first (see README); the local
+# version label (+cu130) satisfies the ==2.14.1 pin below.
+dependencies = [
+    "torch==2.14.1",
+    "numpy==2.4.6",
+    "pyyaml==6.0.4",
+    "datasets==5.2.0",
+    "transformers==5.24.1",
+    "sentence-transformers==6.3.0",
+    "rank-bm25==0.2.2",
+    "openai==3.60.0",
+    "python-dotenv==1.2.4",
+    "streamlit==1.67.0",
+    "pymupdf==2.2",
+    "tqdm==4.70.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

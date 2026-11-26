@@ -1,5 +1,20 @@
+# Secrets
 .env
-cache/
-results/
+
+# Caches: embeddings, LLM requests/responses, parsed PDFs
+cache/*
+!cache/.gitkeep
+
+# Run outputs: raw per-run directories are ignored, summary tables are tracked
+results/*
+!results/.gitkeep
+!results/tables/
+
+# Python
 __pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
 .venv/
+build/
+dist/

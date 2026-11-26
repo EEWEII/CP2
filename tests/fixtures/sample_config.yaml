@@ -1,0 +1,14 @@
+# Sample experiment config used by tests/test_config.py.
+name: F-dense-B1000
+split: validation
+tuning: false
+chunking:
+  strategy: F
+  params:
+    size: 256
+    overlap: 50
+retrieval:
+  method: dense
+  budget: 1000
+generation:
+  mode: none
