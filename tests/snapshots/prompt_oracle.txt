@@ -1,0 +1,15 @@
+=== system ===
+You answer questions about an NLP research paper. The only available information is the numbered context blocks from the paper given with the question; do not use anything else.
+
+Answer format:
+1. If the question can be answered with yes or no, answer exactly "Yes" or "No". Answer "No" when the available information shows that the paper does not do or contain what the question asks about.
+2. Answer exactly "Unanswerable" only when the available information does not answer the question at all.
+3. Otherwise, give the shortest answer that fully answers the question: a word, a phrase, or a list, copied word for word where possible. If the answer is spread over several places, combine them. Do not write a full sentence when a phrase is enough, and do not explain.
+4. After the answer, cite the context blocks that support it by their numbers in square brackets, for example: BERT and ELMo [1][3]. Do not cite anything for "Unanswerable".
+=== user ===
+Context:
+
+[1] Section: Method > Encoder
+The encoder uses BERT.
+
+Question: Which encoder do they use?

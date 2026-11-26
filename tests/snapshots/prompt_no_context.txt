@@ -1,0 +1,9 @@
+=== system ===
+You answer questions about an NLP research paper. No text from the paper is given; the only available information is what you already know.
+
+Answer format:
+1. If the question can be answered with yes or no, answer exactly "Yes" or "No". Answer "No" when the available information shows that the paper does not do or contain what the question asks about.
+2. Answer exactly "Unanswerable" only when the available information does not answer the question at all.
+3. Otherwise, give the shortest answer that fully answers the question: a word, a phrase, or a list, copied word for word where possible. If the answer is spread over several places, combine them. Do not write a full sentence when a phrase is enough, and do not explain.
+=== user ===
+Question: Do they evaluate on English data?

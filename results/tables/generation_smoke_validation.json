@@ -1,0 +1,398 @@
+{
+  "summary": {
+    "run_id": "20261127-051426_gen-smoke-val-SEC+H-dense-B1000_7d545512",
+    "questions": 20,
+    "sample": {
+      "per_type": 5,
+      "seed": 13,
+      "stratify": "first_annotator"
+    },
+    "prompt_version": 2,
+    "model": [
+      "deepseek-flash"
+    ],
+    "api_calls": 0,
+    "cache": {
+      "hits": 20,
+      "misses": 0
+    },
+    "answer_kinds": {
+      "other": 9,
+      "Unanswerable": 8,
+      "Yes": 1,
+      "No": 2
+    },
+    "non_exact_special_answers": [],
+    "answers_with_citations": 12,
+    "invalid_citations": 0,
+    "truncated_by_max_tokens": 0,
+    "answer_words": {
+      "n": 20,
+      "mean": 4.35,
+      "median": 1.0,
+      "max": 23
+    },
+    "answer_words_by_sample_type": {
+      "extractive": {
+        "n": 5,
+        "mean": 8.4,
+        "median": 5,
+        "max": 23
+      },
+      "abstractive": {
+        "n": 5,
+        "mean": 2.8,
+        "median": 3,
+        "max": 5
+      },
+      "yes_no": {
+        "n": 5,
+        "mean": 1.0,
+        "median": 1,
+        "max": 1
+      },
+      "unanswerable": {
+        "n": 5,
+        "mean": 5.2,
+        "median": 1,
+        "max": 22
+      }
+    },
+    "gold_answer_words": {
+      "n": 37,
+      "mean": 10.24,
+      "median": 2,
+      "max": 72
+    }
+  },
+  "answers": [
+    {
+      "question_id": "f56d07f73b31a9c72ea737b40103d7004ef6a079",
+      "question": "What datasets are used in evaluation?",
+      "sample_type": "extractive",
+      "gold": [
+        {
+          "type": "extractive",
+          "answer": "The homographic dataset contains 2,250 contexts, 1,607 of which contain a pun. The heterographic dataset consists of 1,780 contexts with 1,271 containing a pun."
+        },
+        {
+          "type": "abstractive",
+          "answer": "A homographic and heterographic benchmark datasets by BIBREF9."
+        }
+      ],
+      "answer": "Homographic dataset and heterographic dataset",
+      "raw_answer": "Homographic dataset and heterographic dataset [1]"
+    },
+    {
+      "question_id": "afb77b11da41cd0edcaa496d3f634d18e48d7168",
+      "question": "What new fine-tuning methods are presented?",
+      "sample_type": "extractive",
+      "gold": [
+        {
+          "type": "extractive",
+          "answer": "BERT based fine-tuning, Insert nonlinear layers, Insert Bi-LSTM layer, Insert CNN layer"
+        },
+        {
+          "type": "extractive",
+          "answer": "BERT based fine-tuning, Insert nonlinear layers, Insert Bi-LSTM layer, Insert CNN layer"
+        }
+      ],
+      "answer": "BERT-based fine-tuning and inserting nonlinear layers",
+      "raw_answer": "BERT-based fine-tuning and inserting nonlinear layers [1]"
+    },
+    {
+      "question_id": "375b281e7441547ba284068326dd834216e55c07",
+      "question": "What is a wizard of oz setup?",
+      "sample_type": "extractive",
+      "gold": [
+        {
+          "type": "extractive",
+          "answer": "seeker interacts with a real conversational interface, intermediary (or the wizard) receives the seeker's message and performs different information seeking actions"
+        },
+        {
+          "type": "abstractive",
+          "answer": "a setup where the seeker interacts with a real conversational interface and the wizard, an intermediary, performs actions related to the seeker's message"
+        }
+      ],
+      "answer": "A setup that can simulate an ideal CIS system and thus is useful for collecting high-quality data from real users for CIS research.",
+      "raw_answer": "A setup that can simulate an ideal CIS system and thus is useful for collecting high-quality data from real users for CIS research [1]."
+    },
+    {
+      "question_id": "3f0ae9b772eeddfbfd239b7e3196dc6dfa21365f",
+      "question": "What is the combination of rewards for reinforcement learning?",
+      "sample_type": "extractive",
+      "gold": [
+        {
+          "type": "extractive",
+          "answer": "irony accuracy, sentiment preservation"
+        },
+        {
+          "type": "extractive",
+          "answer": " irony accuracy and sentiment preservation"
+        }
+      ],
+      "answer": "irony reward and sentiment reward",
+      "raw_answer": "irony reward and sentiment reward [3][4]"
+    },
+    {
+      "question_id": "567dc9bad8428ea9a2658c88203a0ed0f8da0dc3",
+      "question": "What is the best model?",
+      "sample_type": "extractive",
+      "gold": [
+        {
+          "type": "extractive",
+          "answer": "BiLSTM+CNN(grapheme-level) and BiLSTM+CNN(G)+POS "
+        }
+      ],
+      "answer": "fastText_Skip Gram embeddings",
+      "raw_answer": "fastText_Skip Gram embeddings [4]"
+    },
+    {
+      "question_id": "02428a8fec9788f6dc3a86b5d5f3aa679935678d",
+      "question": "How do they define robustness of a model?",
+      "sample_type": "abstractive",
+      "gold": [
+        {
+          "type": "abstractive",
+          "answer": "ability to accurately classify texts even when the amount of prior knowledge for different classes is unbalanced, and when the class distribution of the dataset is unbalanced"
+        },
+        {
+          "type": "abstractive",
+          "answer": "Low sensitivity to bias in prior knowledge"
+        }
+      ],
+      "answer": "Unanswerable",
+      "raw_answer": "Unanswerable"
+    },
+    {
+      "question_id": "97d0f9a1540a48e0b4d30d7084a8c524dd09a4c3",
+      "question": "How are chunks defined?",
+      "sample_type": "abstractive",
+      "gold": [
+        {
+          "type": "abstractive",
+          "answer": "Chunks is group of tweets from single account that  is consecutive in time - idea is that this group can show secret intention of malicious accounts."
+        },
+        {
+          "type": "abstractive",
+          "answer": "sequence of $s$ tweets"
+        }
+      ],
+      "answer": "a sorted sequence of tweets",
+      "raw_answer": "a sorted sequence of tweets [6]"
+    },
+    {
+      "question_id": "e587559f5ab6e42f7d981372ee34aebdc92b646e",
+      "question": "what competitive results did they obtain?",
+      "sample_type": "abstractive",
+      "gold": [
+        {
+          "type": "abstractive",
+          "answer": "In case of read speech datasets,  their best model got the highest nov93 score of 16.1 and the highest nov92 score of 13.3.\nIn case of Conversational Speech, their best model got the highest SWB of 8.3 and the highest CHM of 19.3. "
+        },
+        {
+          "type": "abstractive",
+          "answer": "On WSJ datasets author's best approach achieves 9.3 and 6.9 WER compared to best results of 7.5 and 4.1 on nov93 and nov92 subsets.\nOn Hub5'00 datasets author's best approach achieves WER of 7.8 and 16.2 compared to best result of 7.3 and 14.2 on Switchboard (SWB) and Callhome (CHM) subsets."
+        }
+      ],
+      "answer": "Unanswerable",
+      "raw_answer": "Unanswerable"
+    },
+    {
+      "question_id": "cfcdd73e712caf552ba44d0aa264d8dace65a589",
+      "question": "Where does the data come from?",
+      "sample_type": "abstractive",
+      "gold": [
+        {
+          "type": "abstractive",
+          "answer": "crowsourcing platform"
+        },
+        {
+          "type": "abstractive",
+          "answer": "For ins scope data collection:crowd workers which provide questions and commands related to topic domains and additional data the rephrase and scenario crowdsourcing tasks proposed by BIBREF2 is used. \nFor out of scope data collection:  from workers mistakes-queries written for one of the 150 intents that did not actually match any of the intents and using scoping and scenario tasks with prompts based on topic areas found on Quora, Wikipedia, and elsewhere."
+        }
+      ],
+      "answer": "Quora, Wikipedia, and elsewhere",
+      "raw_answer": "Quora, Wikipedia, and elsewhere [2]"
+    },
+    {
+      "question_id": "9ca447c8959a693a3f7bdd0a2c516f4b86f95718",
+      "question": "How were the tweets annotated?",
+      "sample_type": "abstractive",
+      "gold": [
+        {
+          "type": "abstractive",
+          "answer": "tweets are annotated with only Favor or Against for two targets - Galatasaray and Fenerbahçe"
+        },
+        {
+          "type": "unanswerable",
+          "answer": "Unanswerable"
+        }
+      ],
+      "answer": "Favor or Against",
+      "raw_answer": "Favor or Against [2][4]"
+    },
+    {
+      "question_id": "d571e0b0f402a3d36fb30d70cdcd2911df883bc7",
+      "question": "Is the system tested on low-resource languages?",
+      "sample_type": "yes_no",
+      "gold": [
+        {
+          "type": "yes_no",
+          "answer": "Yes"
+        },
+        {
+          "type": "yes_no",
+          "answer": "Yes"
+        }
+      ],
+      "answer": "Yes",
+      "raw_answer": "Yes [5]"
+    },
+    {
+      "question_id": "7b4fb6da74e6bd1baea556788a02969134cf0800",
+      "question": "Do they train their model starting from a checkpoint?",
+      "sample_type": "yes_no",
+      "gold": [
+        {
+          "type": "yes_no",
+          "answer": "No"
+        },
+        {
+          "type": "yes_no",
+          "answer": "No"
+        }
+      ],
+      "answer": "Unanswerable",
+      "raw_answer": "Unanswerable"
+    },
+    {
+      "question_id": "b5608076d91450b0d295ad14c3e3a90d7e168d0e",
+      "question": "Is the student reflection data very different from the newspaper data?  ",
+      "sample_type": "yes_no",
+      "gold": [
+        {
+          "type": "yes_no",
+          "answer": "Yes"
+        },
+        {
+          "type": "yes_no",
+          "answer": "Yes"
+        }
+      ],
+      "answer": "Unanswerable",
+      "raw_answer": "Unanswerable"
+    },
+    {
+      "question_id": "a69a59b6c0ab27bcee1a780d6867df21e30aec08",
+      "question": "Do they compare human-level performance to model performance for their dataset?",
+      "sample_type": "yes_no",
+      "gold": [
+        {
+          "type": "yes_no",
+          "answer": "No"
+        },
+        {
+          "type": "yes_no",
+          "answer": "No"
+        }
+      ],
+      "answer": "No",
+      "raw_answer": "No [1][2][3][4][5]"
+    },
+    {
+      "question_id": "0ba3ea93eef5660a79ea3c26c6a270eac32dfa4c",
+      "question": "Did they use a crowdsourcing platform for annotations?",
+      "sample_type": "yes_no",
+      "gold": [
+        {
+          "type": "yes_no",
+          "answer": "No"
+        },
+        {
+          "type": "unanswerable",
+          "answer": "Unanswerable"
+        }
+      ],
+      "answer": "No",
+      "raw_answer": "No [5][6]."
+    },
+    {
+      "question_id": "bfbd6040cb95b179118557352e8e3899ef25c525",
+      "question": "Are there elements, other than pitch, that can potentially result in out of key converted singing?",
+      "sample_type": "unanswerable",
+      "gold": [
+        {
+          "type": "unanswerable",
+          "answer": "Unanswerable"
+        }
+      ],
+      "answer": "Unanswerable",
+      "raw_answer": "Unanswerable"
+    },
+    {
+      "question_id": "b7c3f3942a07c118e57130bc4c3ec4adc431d725",
+      "question": "What did the best systems use for their model?",
+      "sample_type": "unanswerable",
+      "gold": [
+        {
+          "type": "unanswerable",
+          "answer": "Unanswerable"
+        }
+      ],
+      "answer": "Unanswerable",
+      "raw_answer": "Unanswerable"
+    },
+    {
+      "question_id": "a313e98994fc039a82aa2447c411dda92c65a470",
+      "question": "How do they match words before reordering them?",
+      "sample_type": "unanswerable",
+      "gold": [
+        {
+          "type": "unanswerable",
+          "answer": "Unanswerable"
+        },
+        {
+          "type": "extractive",
+          "answer": "CFILT-preorder system"
+        }
+      ],
+      "answer": "Unanswerable",
+      "raw_answer": "Unanswerable"
+    },
+    {
+      "question_id": "2236386729105f5cf42f73cc055ce3acdea2d452",
+      "question": "What language are the reviews in?",
+      "sample_type": "unanswerable",
+      "gold": [
+        {
+          "type": "unanswerable",
+          "answer": "Unanswerable"
+        },
+        {
+          "type": "extractive",
+          "answer": "English"
+        }
+      ],
+      "answer": "Unanswerable",
+      "raw_answer": "Unanswerable"
+    },
+    {
+      "question_id": "3fff37b9f68697d080dbd9d9008a63907137644e",
+      "question": "How do their results compare to state-of-the-art?",
+      "sample_type": "unanswerable",
+      "gold": [
+        {
+          "type": "unanswerable",
+          "answer": "Unanswerable"
+        },
+        {
+          "type": "unanswerable",
+          "answer": "Unanswerable"
+        }
+      ],
+      "answer": "RKS with fastetxt achieved competing results; RKS gave a maximum accuracy of 99.53%, a bench marking result when compared to the literature.",
+      "raw_answer": "RKS with fastetxt achieved competing results; RKS gave a maximum accuracy of 99.53%, a bench marking result when compared to the literature [6][7]."
+    }
+  ]
+}

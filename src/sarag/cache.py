@@ -10,14 +10,22 @@ Each file also stores a fingerprint of the embedded texts. If the chunker
 produces different texts under the same key (for example, after a code
 change), the fingerprint no longer matches and the embeddings are recomputed,
 so a stale entry is never returned.
+
+:class:`LLMCache` stores LLM requests and responses in SQLite (design D6),
+keyed by ``sha256(model, messages, params)``. Only the request (model,
+messages, params) and the response are stored; the API key is never part of
+either.
 """
 
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import json
 import os
 import re
+import sqlite3
+import threading
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -126,3 +134,90 @@ class EmbeddingCache:
         with tmp.open("wb") as f:
             np.savez(f, vectors=vectors, fingerprint=np.array(fingerprint))
         os.replace(tmp, path)  # atomic, so an interrupted run never leaves a half-written file
+
+
+# --- LLM request/response cache -------------------------------------------------
+
+DEFAULT_LLM_CACHE_PATH = Path("cache/llm/requests.sqlite")
+
+
+def llm_request_key(model: str, messages: Sequence[Mapping[str, Any]], params: Mapping[str, Any]) -> str:
+    """``sha256`` of the canonical JSON of (model, messages, params)."""
+    payload = json.dumps(
+        {"model": model, "messages": list(messages), "params": dict(params)},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+class LLMCache:
+    """LLM responses in SQLite, keyed by :func:`llm_request_key`.
+
+    Safe to share between threads of one process. ``hits`` and ``misses`` count
+    lookups since the object was created. A stored entry is never overwritten,
+    so the first response for a request stays fixed.
+    """
+
+    _SCHEMA = """
+        CREATE TABLE IF NOT EXISTS responses (
+            key        TEXT PRIMARY KEY,
+            model      TEXT NOT NULL,
+            request    TEXT NOT NULL,
+            response   TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )
+    """
+
+    def __init__(self, path: str | Path = DEFAULT_LLM_CACHE_PATH) -> None:
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
+        self._conn = sqlite3.connect(self.path, check_same_thread=False)
+        with self._lock, self._conn:
+            self._conn.execute(self._SCHEMA)
+        self.hits = 0
+        self.misses = 0
+
+    def get(
+        self, model: str, messages: Sequence[Mapping[str, Any]], params: Mapping[str, Any]
+    ) -> dict[str, Any] | None:
+        key = llm_request_key(model, messages, params)
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT response FROM responses WHERE key = ?", (key,)
+            ).fetchone()
+            if row is None:
+                self.misses += 1
+                return None
+            self.hits += 1
+        return json.loads(row[0])
+
+    def put(
+        self,
+        model: str,
+        messages: Sequence[Mapping[str, Any]],
+        params: Mapping[str, Any],
+        response: Mapping[str, Any],
+    ) -> None:
+        key = llm_request_key(model, messages, params)
+        request = json.dumps(
+            {"model": model, "messages": list(messages), "params": dict(params)},
+            ensure_ascii=False,
+        )
+        now = dt.datetime.now().astimezone().isoformat(timespec="seconds")
+        with self._lock, self._conn:
+            self._conn.execute(
+                "INSERT OR IGNORE INTO responses (key, model, request, response, created_at) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (key, model, request, json.dumps(dict(response), ensure_ascii=False), now),
+            )
+
+    def __len__(self) -> int:
+        with self._lock:
+            return self._conn.execute("SELECT COUNT(*) FROM responses").fetchone()[0]
+
+    def close(self) -> None:
+        with self._lock:
+            self._conn.close()

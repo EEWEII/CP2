@@ -43,11 +43,11 @@ Priority tags follow proposal.md: [MUST], [SHOULD], [COULD]. Week numbers follow
 
 ## 6. Answer generation (week 2) [MUST]
 
-- [ ] 6.1 Implement the DeepSeek client with the API key from the environment or `.env`, a missing-key error, temperature 0, and retries with increasing delays for rate limits and server errors. Verify with tests using a mocked API (missing key, rate limit followed by success).
-- [ ] 6.2 Implement the SQLite request/response cache keyed by model, messages, and params, with no API key stored. Verify with a test showing that a repeated request makes no API call, and by inspecting a cached record for absence of the key.
-- [ ] 6.3 Implement the prompt builder (numbered context blocks with section names, the answer format contract) and the no-context and oracle modes. Verify with snapshot tests of the rendered prompts for each mode.
-- [ ] 6.4 Implement citation parsing: map `[n]` to chunk provenance, drop invalid markers, produce clean answer text. Verify with tests for "BERT and ELMo [1][3]" and the out-of-range [7] case.
-- [ ] 6.5 Do a smoke test on 20 validation questions with `SEC+H`. Verify by manually checking that yes/no answers are exactly `Yes`/`No`, `Unanswerable` appears where expected, and answers are short. Record the answer-length statistics.
+- [x] 6.1 Implement the DeepSeek client with the API key from the environment or `.env`, a missing-key error, temperature 0, and retries with increasing delays for rate limits and server errors. Verify with tests using a mocked API (missing key, rate limit followed by success).
+- [x] 6.2 Implement the SQLite request/response cache keyed by model, messages, and params, with no API key stored. Verify with a test showing that a repeated request makes no API call, and by inspecting a cached record for absence of the key.
+- [x] 6.3 Implement the prompt builder (numbered context blocks with section names, the answer format contract) and the no-context and oracle modes. Verify with snapshot tests of the rendered prompts for each mode.
+- [x] 6.4 Implement citation parsing: map `[n]` to chunk provenance, drop invalid markers, produce clean answer text. Verify with tests for "BERT and ELMo [1][3]" and the out-of-range [7] case.
+- [x] 6.5 Do a smoke test on 20 validation questions with `SEC+H`. Verify by manually checking that yes/no answers are exactly `Yes`/`No`, `Unanswerable` appears where expected, and answers are short. Record the answer-length statistics.
 
 ## 7. End-to-end evaluation (week 2) [MUST]
 
