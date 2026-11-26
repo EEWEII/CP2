@@ -79,7 +79,7 @@ All 7,993 annotations have an answer: 4,142 extractive, 1,931 abstractive, 1,110
 - 10,738 (92%) are exactly equal to a body paragraph.
 - 377 are substrings of a paragraph.
 - 6 contain whole paragraphs.
-- 488 are section headings. They affect 44 validation and 87 test questions.
+- 488 are section headings (counted here only when they are not also a paragraph substring). Under the Level 1 heading rule (design D5), heading entries affect 45 validation and 87 test questions.
 - 60 match none of the above.
 
 Exact paragraph-id matching would therefore miss some evidence. This is one reason the retrieval metrics use text alignment (design D5).

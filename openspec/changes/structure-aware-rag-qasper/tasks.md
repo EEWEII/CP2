@@ -36,7 +36,7 @@ Priority tags follow proposal.md: [MUST], [SHOULD], [COULD]. Week numbers follow
 ## 5. Retrieval evaluation (week 1) [MUST]
 
 - [x] 5.1 Implement the evidence coverage metric (normalisation, in-order token matching, union across chunks, prefix excluded). Verify with tests for the verbatim, split-across-chunks (0.4 + 0.3 = 0.7), and prefix-only scenarios.
-- [x] 5.2 Implement Evidence Recall@B, Any-Hit@B, and MRR with the maximum over annotators, plus section-heading evidence removal, the exclusion rules (unanswerable, figure/table-only, heading-only), and their counts. Verify with tests for the multi-annotator, unanswerable-exclusion, heading-evidence-removal, and heading-only-exclusion scenarios.
+- [x] 5.2 Implement Evidence Recall@B, Any-Hit@B, and MRR with the maximum over annotators, plus section-heading evidence removal, the exclusion rules (unanswerable, no-evidence, figure/table-only, heading-only), and their counts. Verify with tests for the multi-annotator, unanswerable-exclusion, heading-evidence-removal, and heading-only-exclusion scenarios.
 - [x] 5.3 Implement the Level 1 run script, writing `per_question.jsonl` and `summary.json`. Verify by running `F` and `SEC+H` with dense retrieval at B = 1000 on the validation split and checking the run directory contents.
 - [x] 5.4 Implement threshold sensitivity recomputed from saved records. Verify that recomputing a completed run at tau = 0.8 needs no retriever calls.
 - [ ] 5.5 Run the parser spike (design D9): parse 5 QASPER papers with GROBID and Docling, and record the comparison and the chosen parser in `docs/parser-spike.md`. Verify that the document exists and names the chosen parser.
@@ -53,13 +53,13 @@ Priority tags follow proposal.md: [MUST], [SHOULD], [COULD]. Week numbers follow
 
 - [ ] 7.1 Vendor or port the official QASPER answer-F1 logic, with attribution. Verify with tests showing that it matches the official evaluator's output on a fixture prediction file.
 - [ ] 7.2 Implement the answer-type breakdown (type taken from the best-matching annotator) and per-type counts. Verify with tests on fixture questions covering all four types.
-- [ ] 7.3 Implement the Level 2 run script (resumable via the cache) and the split guard that refuses tuning runs on test. Verify by running 50 validation questions, interrupting, restarting, and confirming no duplicate API calls. Also verify that a tuning config on test is rejected.
+- [ ] 7.3 Implement the Level 2 run script (resumable via the cache) and reuse the Level 1 split guard, which refuses tuning runs on test. Verify by running 50 validation questions, interrupting, restarting, and confirming no duplicate API calls. Also verify that a tuning config on test is rejected.
 - [ ] 7.4 Implement the paired bootstrap comparison (default 1,000 resamples, 95% CI). Verify with a test showing that identical runs give a difference of 0 and a CI containing 0.
 
 ## 8. Experiments (week 2) [MUST, marked items SHOULD]
 
 - [ ] 8.1 Tune on validation with Level 1 Evidence Recall@1000: the `F` size/overlap grid, the `SEM` percentile grid, and the `SEC` target grid. Freeze the chosen values in `experiments/configs/final/`. Verify that a tuning summary table exists and that the final configs reference only the chosen values.
-- [ ] 8.2 Run the Level 1 test matrix: 5 strategies x dense x B in {500, 1000, 2000}, plus top-k in {1, 3, 5}. Verify that 15 completed run directories exist with summaries.
+- [ ] 8.2 Run the Level 1 test matrix: 5 strategies x dense x B in {500, 1000, 2000}, with top-k cuts in {1, 3, 5} reported from the same runs. Verify that 15 completed run directories exist with summaries.
 - [ ] 8.3 [SHOULD] Run the Level 1 test matrix with BM25. Verify that 15 more completed run directories exist.
 - [ ] 8.4 Run Level 2 on test: 5 strategies x dense x B = 1000, plus no-context and oracle. Verify that 7 completed run directories exist with overall and per-type F1.
 - [ ] 8.5 **Week-2 checkpoint.** Decide whether RQ4 stays in scope, and record the decision and its reason in `docs/decisions.md`. Verify that the document has the decision.

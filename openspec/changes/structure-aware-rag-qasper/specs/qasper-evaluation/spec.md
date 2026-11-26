@@ -21,7 +21,7 @@ Experiments SHALL run on the train, validation, or test split as configured. Par
 - **THEN** the system refuses to start and reports that tuning is only allowed on validation
 
 ### Requirement: Evidence coverage metric
-For each gold textual evidence paragraph, the system SHALL compute coverage: the fraction of its normalised tokens that are matched in order within the retrieved content text. A paragraph SHALL count as retrieved when coverage meets a configured threshold (default 0.5). Heading prefixes SHALL be excluded.
+For each gold textual evidence paragraph, the system SHALL compute coverage: the fraction of its normalised tokens that are matched in order within the retrieved content text. A paragraph SHALL count as retrieved when coverage meets a configured threshold (default 0.5). Heading prefixes SHALL be excluded. Only in-order matches of at least a configured number of consecutive tokens (default 3) SHALL count.
 
 #### Scenario: Evidence fully inside one chunk
 - **WHEN** a gold evidence paragraph appears verbatim within a retrieved chunk
@@ -35,12 +35,20 @@ For each gold textual evidence paragraph, the system SHALL compute coverage: the
 - **WHEN** an evidence paragraph's text matches only a chunk's heading prefix
 - **THEN** that match contributes nothing to coverage
 
+#### Scenario: Scattered common words do not count
+- **WHEN** a retrieved chunk shares only isolated common words such as "the" and "of" with an evidence paragraph, and no run of 3 consecutive matching tokens
+- **THEN** that chunk adds nothing to the paragraph's coverage
+
 ### Requirement: Retrieval metrics
-The system SHALL report Evidence Recall@B, Any-Hit@B, and MRR for each question. Each metric SHALL be computed per annotator, and the maximum across annotators SHALL be used. Metrics SHALL also be computed for top-k retrieval.
+The system SHALL report Evidence Recall@B, Any-Hit@B, and MRR for each question. Each metric SHALL be computed per annotator, and the maximum across annotators SHALL be used. Metrics SHALL also be computed for top-k retrieval. Annotators who marked the question unanswerable or have no usable textual evidence SHALL be left out of the maximum.
 
 #### Scenario: Multiple annotators
 - **WHEN** a question has two annotators whose evidence recalls are 0.5 and 1.0
 - **THEN** the reported Evidence Recall for that question is 1.0
+
+#### Scenario: Annotator without evidence ignored
+- **WHEN** one annotator marked a question unanswerable and another gave textual evidence with a recall of 0.5
+- **THEN** the reported Evidence Recall for that question is 0.5
 
 ### Requirement: Heading evidence removal
 Retrieval metrics SHALL NOT use gold evidence entries that are section headings. An entry is a heading when, after trimming whitespace and a trailing colon, it equals a section name of the paper or the last `:::` part of one. The number of removed heading entries SHALL be reported.
@@ -50,7 +58,7 @@ Retrieval metrics SHALL NOT use gold evidence entries that are section headings.
 - **THEN** that entry is not used for retrieval metrics and is counted as removed heading evidence
 
 ### Requirement: Retrieval evaluation exclusions
-Retrieval metrics SHALL exclude questions that every annotator marked unanswerable, questions whose evidence is only figure/table evidence, and questions whose remaining evidence is only section headings. The number of excluded questions SHALL be reported for each reason.
+Retrieval metrics SHALL exclude questions that every annotator marked unanswerable, questions whose answering annotators gave no evidence at all, questions whose evidence is only figure/table evidence, and questions whose remaining evidence is only section headings. The number of excluded questions SHALL be reported for each reason.
 
 #### Scenario: Unanswerable question excluded
 - **WHEN** every annotator of a question marked it unanswerable
@@ -59,6 +67,10 @@ Retrieval metrics SHALL exclude questions that every annotator marked unanswerab
 #### Scenario: Heading-only question excluded
 - **WHEN** every evidence entry of an answerable question is a section heading or figure/table evidence, and at least one is a heading
 - **THEN** the question is left out of retrieval metrics and counted under the heading-only exclusion
+
+#### Scenario: Question without evidence excluded
+- **WHEN** every annotator who answered a question gave no evidence entries
+- **THEN** the question is left out of retrieval metrics and counted under the no-evidence exclusion
 
 ### Requirement: Answer F1 compatible with the official QASPER evaluation
 The system SHALL compute answer F1 using the official QASPER normalisation and token-F1 definitions, taking the maximum over annotators. Yes/no answers are compared as `Yes`/`No` and unanswerable answers as `Unanswerable`.

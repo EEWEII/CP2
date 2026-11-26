@@ -109,20 +109,21 @@ The baselines get the same body text, but without structural boundaries. That is
 
 ### D5. Evidence coverage, one definition for every setting
 
-- For each gold textual evidence paragraph *e*, normalise *e* and every retrieved chunk the same way: lower-case, collapse whitespace, use word tokens.
+- For each gold textual evidence paragraph *e*, normalise *e* and every retrieved chunk the same way: Unicode NFKC, lower-case, and word tokens (`\w+`, so whitespace and punctuation are dropped).
 - Coverage is `cov(e) = |tokens of e matched in retrieved text| / |tokens of e|`.
   - Matched tokens are counted with sequence alignment (`difflib.SequenceMatcher`-style matching blocks).
   - Each chunk is aligned against *e* separately, and the matched positions are combined across chunks.
+  - Only matching blocks of at least `min_match` consecutive tokens count (default 3, configurable per run). Without this, scattered function words add up across chunks: on validation, the retrieved text of an unrelated paper gave a mean coverage of 0.25 at `min_match = 1`, and 27-32% of evidence paragraphs reached 0.3. At `min_match = 3` that mean is 0.01. The share of evidence retrieved at tau = 0.5 falls from 0.63 to 0.53 for `F` and from 0.71 to 0.64 for `SEC+H`, and changes little beyond that (0.52 and 0.63 at `min_match = 5`).
 - *e* counts as **retrieved** when `cov(e) >= tau`, with `tau = 0.5` by default and a sensitivity check at 0.3 and 0.8.
 - Metrics per question:
   - **Evidence Recall@B**: fraction of gold evidence paragraphs retrieved.
   - **Any-Hit@B**: at least one evidence paragraph retrieved.
   - **MRR**: rank of the first chunk that alone covers any evidence paragraph to at least `tau`.
-- **Multiple annotators.** Compute the metrics per annotator and take the maximum, as the official evaluator does for answers.
+- **Multiple annotators.** Compute the metrics per annotator and take the maximum, as the official evaluator does for answers. Annotators who marked the question unanswerable, or have no textual evidence left after heading removal, are left out of the maximum.
 - **Section-heading evidence.** A textual evidence entry is a heading if, after trimming whitespace and a trailing colon, it equals one of the paper's section names or the last `:::` part of one. Heading entries are removed from the evidence used for Level 1, and the number removed is reported.
-- **Excluded from Level 1:** unanswerable questions, questions with only `FLOAT SELECTED` evidence, and questions whose remaining evidence is only headings (possibly alongside `FLOAT SELECTED` entries). Excluded counts are reported for each reason.
+- **Excluded from Level 1:** unanswerable questions, questions whose answering annotators gave no evidence at all (`no_evidence`), questions with only `FLOAT SELECTED` evidence, and questions whose remaining evidence is only headings (possibly alongside `FLOAT SELECTED` entries). Excluded counts are reported for each reason. On validation: 60 unanswerable, 18 no-evidence, 35 figure/table-only, and 4 heading-only, leaving 888 of 1,005 questions.
 
-*Why remove heading evidence:* `F` and `SEM` see headings as plain lines in the linearised text, but `SEC` and `SEC+H` content contains no headings, and the `SEC+H` prefix is not counted. Keeping heading evidence would favour the structure-agnostic baselines by construction. It touches 44 validation and 87 test questions.
+*Why remove heading evidence:* `F` and `SEM` see headings as plain lines in the linearised text, but `SEC` and `SEC+H` content contains no headings, and the `SEC+H` prefix is not counted. Keeping heading evidence would favour the structure-agnostic baselines by construction. It touches 45 validation and 87 test questions.
 
 *Why alignment rather than paragraph ids:* `F` and `SEM` chunks cross paragraph boundaries, and RQ4 parsed text has different paragraph boundaries. Text alignment gives one metric that works for every strategy and every source of structure.
 
@@ -158,8 +159,10 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 - Freeze the configs, then run on test once.
 - Every run writes:
   - `results/<run_id>/config.yaml`
-  - `per_question.jsonl` (retrieved chunk ids, coverage, answer, and scores)
+  - `per_question.jsonl`: retrieved chunk ids, ranks, scores and lengths; for every evidence entry, its matching blocks in each retrieved chunk, so metrics at any threshold or cut can be recomputed without retrieval; for Level 2, answers and scores
   - `summary.json`
+- Each Level 1 run uses one budget *B* and also reports top-k cuts (k in {1, 3, 5}) taken from the same ranking.
+- A run marked `tuning: true` is refused unless its split is validation. The Level 1 and Level 2 runners share this check.
 - `analyze.py` builds the thesis tables and plots from these files.
 
 ### D9. PDF parsing for the app and for RQ4
