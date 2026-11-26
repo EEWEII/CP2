@@ -36,6 +36,10 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# Tests marked `data` need the QASPER download; run them with `pytest -m data`.
-addopts = "-m 'not data'"
-markers = ["data: needs the full QASPER dataset (downloaded from Hugging Face)"]
+# Tests marked `data` need the QASPER download (`pytest -m data`); tests marked `model`
+# load the bge embedding model (`pytest -m model`).
+addopts = "-m 'not data and not model'"
+markers = [
+    "data: needs the full QASPER dataset (downloaded from Hugging Face)",
+    "model: loads the bge embedding model (slower; run with `pytest -m model`)",
+]

@@ -17,14 +17,14 @@ Priority tags follow proposal.md: [MUST], [SHOULD], [COULD]. Week numbers follow
 
 ## 3. Chunking strategies (week 1) [MUST]
 
-- [ ] 3.1 Implement the shared tokenizer-length utility (embedding model tokenizer), sentence splitting, and chunk provenance spans. Verify with tests showing that provenance spans reproduce the chunk text.
-- [ ] 3.2 Implement the strategy registry with unknown-strategy errors and deterministic output. Verify with tests for an unknown identifier and for repeated identical runs.
-- [ ] 3.3 Implement `F` (fixed-size windows with overlap over the linearised text). Verify with tests for window length, overlap, and full token coverage.
-- [ ] 3.4 Implement `P` (one chunk per paragraph, long paragraphs split at sentences). Verify with tests for chunk count and the length cap.
-- [ ] 3.5 Implement `SEC` (merge within a section up to the target length, never crossing sections). Verify with tests for the 4x80-token merge case and the no-section-crossing case from the chunking spec.
-- [ ] 3.6 Implement `SEC+H` (same boundaries as `SEC`, plus a "title > section" prefix on embedded/displayed text only). Verify with tests for identical provenance to `SEC` and for the prefix format.
-- [ ] 3.7 Implement `SEM` (sentence embeddings, percentile breakpoint, length cap, no use of section boundaries). Verify with a test showing that a planted topic shift produces a boundary, and that no chunk exceeds the cap.
-- [ ] 3.8 Add a chunk-statistics script (chunk count, mean/max length per strategy) over the validation split. Verify that it runs and that no chunk exceeds 512 tokens for any strategy.
+- [x] 3.1 Implement the shared tokenizer-length utility (embedding model tokenizer), sentence splitting, and chunk provenance spans. Verify with tests showing that provenance spans reproduce the chunk text.
+- [x] 3.2 Implement the strategy registry with unknown-strategy errors and deterministic output. Verify with tests for an unknown identifier and for repeated identical runs.
+- [x] 3.3 Implement `F` (fixed-size windows with overlap over the linearised text). Verify with tests for window length, overlap, and full token coverage.
+- [x] 3.4 Implement `P` (one chunk per paragraph, long paragraphs split at sentences). Verify with tests for chunk count and the length cap.
+- [x] 3.5 Implement `SEC` (merge within a section up to the target length, never crossing sections). Verify with tests for the 4x80-token merge case and the no-section-crossing case from the chunking spec.
+- [x] 3.6 Implement `SEC+H` (same boundaries as `SEC`, plus a "title > section" prefix on embedded/displayed text only). Verify with tests for identical provenance to `SEC` and for the prefix format.
+- [x] 3.7 Implement `SEM` (sentence embeddings, percentile breakpoint, length cap, no use of section boundaries). Verify with a test showing that a planted topic shift produces a boundary, and that no chunk exceeds the cap.
+- [x] 3.8 Add a chunk-statistics script (chunk count, mean/max length per strategy) over the validation split. Verify that it runs and that no chunk exceeds 512 tokens for any strategy.
 
 ## 4. Retrieval (week 1) [MUST, BM25 SHOULD]
 

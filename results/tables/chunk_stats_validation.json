@@ -1,0 +1,94 @@
+{
+  "split": "validation",
+  "rows": [
+    {
+      "strategy": "F",
+      "params": {
+        "size": 256,
+        "overlap": 50
+      },
+      "papers": 281,
+      "chunks": 7210,
+      "chunks_per_paper": 25.658362989323845,
+      "mean_tokens": 251.91803051317615,
+      "median_tokens": 256.0,
+      "p95_tokens": 256.0,
+      "max_tokens": 258,
+      "max_model_input_tokens": 260,
+      "chunks_over_model_limit": 0,
+      "provenance_mismatches": 0,
+      "seconds": 9.9
+    },
+    {
+      "strategy": "SEM",
+      "params": {
+        "percentile": 95,
+        "max_tokens": 510
+      },
+      "papers": 281,
+      "chunks": 4733,
+      "chunks_per_paper": 16.843416370106763,
+      "mean_tokens": 310.5472216353264,
+      "median_tokens": 349.0,
+      "p95_tokens": 506.0,
+      "max_tokens": 510,
+      "max_model_input_tokens": 512,
+      "chunks_over_model_limit": 0,
+      "provenance_mismatches": 0,
+      "seconds": 104.5
+    },
+    {
+      "strategy": "P",
+      "params": {
+        "max_tokens": 510
+      },
+      "papers": 281,
+      "chunks": 13572,
+      "chunks_per_paper": 48.29893238434164,
+      "mean_tokens": 107.26348364279399,
+      "median_tokens": 93.0,
+      "p95_tokens": 250.0,
+      "max_tokens": 510,
+      "max_model_input_tokens": 512,
+      "chunks_over_model_limit": 0,
+      "provenance_mismatches": 0,
+      "seconds": 9.4
+    },
+    {
+      "strategy": "SEC",
+      "params": {
+        "target": 256,
+        "max_tokens": 510
+      },
+      "papers": 281,
+      "chunks": 8263,
+      "chunks_per_paper": 29.405693950177938,
+      "mean_tokens": 176.1805639598209,
+      "median_tokens": 179.0,
+      "p95_tokens": 280.0,
+      "max_tokens": 499,
+      "max_model_input_tokens": 501,
+      "chunks_over_model_limit": 0,
+      "provenance_mismatches": 0,
+      "seconds": 9.7
+    },
+    {
+      "strategy": "SEC+H",
+      "params": {
+        "target": 256,
+        "max_tokens": 510
+      },
+      "papers": 281,
+      "chunks": 8263,
+      "chunks_per_paper": 29.405693950177938,
+      "mean_tokens": 176.1805639598209,
+      "median_tokens": 179.0,
+      "p95_tokens": 280.0,
+      "max_tokens": 499,
+      "max_model_input_tokens": 512,
+      "chunks_over_model_limit": 0,
+      "provenance_mismatches": 0,
+      "seconds": 10.0
+    }
+  ]
+}
