@@ -28,10 +28,10 @@ Priority tags follow proposal.md: [MUST], [SHOULD], [COULD]. Week numbers follow
 
 ## 4. Retrieval (week 1) [MUST, BM25 SHOULD]
 
-- [ ] 4.1 Implement dense retrieval with the bge embedding model, the query instruction prefix, per-document cosine ranking, and deterministic tie-breaking. Verify with a test where a question that is lexically identical to a paragraph ranks that paragraph first.
-- [ ] 4.2 Implement the on-disk embedding cache keyed by (strategy, params hash, document). Verify with a test showing that a second run computes no new embeddings, and that changed params trigger re-embedding.
-- [ ] 4.3 Implement token-budget packing (truncating the last chunk) and top-k retrieval. Verify with tests for the 400/400/400 at B = 1000 case and for a document smaller than the budget.
-- [ ] 4.4 [SHOULD] Implement BM25 retrieval behind the same interface. Verify with a test that it returns ranked, scored results from a single document only.
+- [x] 4.1 Implement dense retrieval with the bge embedding model, the query instruction prefix, per-document cosine ranking, and deterministic tie-breaking. Verify with a test where a question that is lexically identical to a paragraph ranks that paragraph first.
+- [x] 4.2 Implement the on-disk embedding cache keyed by (strategy, params hash, document). Verify with a test showing that a second run computes no new embeddings, and that changed params trigger re-embedding.
+- [x] 4.3 Implement token-budget packing (truncating the last chunk) and top-k retrieval. Verify with tests for the 400/400/400 at B = 1000 case and for a document smaller than the budget.
+- [x] 4.4 [SHOULD] Implement BM25 retrieval behind the same interface. Verify with a test that it returns ranked, scored results from a single document only.
 
 ## 5. Retrieval evaluation (week 1) [MUST]
 
