@@ -68,6 +68,41 @@ def check_split_discipline(config: Mapping[str, Any]) -> None:
         )
 
 
+def resolve_chunking(chunking: Mapping[str, Any] | None) -> dict[str, Any]:
+    """The ``chunking`` block with the strategy's default parameters filled in."""
+    chunking = dict(chunking or {})
+    if "strategy" not in chunking:
+        raise ConfigError("chunking.strategy is required")
+    try:
+        chunking["params"] = resolve_params(chunking["strategy"], chunking.get("params"))
+    except ChunkingError as exc:
+        raise ConfigError(str(exc)) from exc
+    return chunking
+
+
+def resolve_retrieval(retrieval: Mapping[str, Any] | None, *, with_top_k: bool) -> dict[str, Any]:
+    """The ``retrieval`` block, validated; ``top_k`` cuts only when ``with_top_k``."""
+    retrieval = dict(retrieval or {})
+    retrieval.setdefault("method", "dense")
+    if retrieval["method"] not in ("dense", "bm25"):
+        raise ConfigError(f"retrieval.method must be dense or bm25, got {retrieval['method']!r}")
+    budget = retrieval.get("budget")
+    if isinstance(budget, bool) or not isinstance(budget, int) or budget < 1:
+        raise ConfigError(f"retrieval.budget must be a positive integer, got {budget!r}")
+    if with_top_k:
+        ks = retrieval.setdefault("top_k", [1, 3, 5])
+        if not isinstance(ks, list) or not all(
+            isinstance(k, int) and not isinstance(k, bool) and k >= 1 for k in ks
+        ):
+            raise ConfigError(f"retrieval.top_k must be a list of positive integers, got {ks!r}")
+        retrieval["top_k"] = sorted(set(ks))
+    elif "top_k" in retrieval:
+        raise ConfigError("retrieval.top_k is not used here; only the budget cut is")
+    if retrieval["method"] == "dense":
+        retrieval.setdefault("embedding_model", DEFAULT_MODEL_ID)
+    return retrieval
+
+
 def resolve_level1_config(config: Mapping[str, Any]) -> dict[str, Any]:
     """Validate a Level 1 config and fill in defaults (strategy params included)."""
     cfg = copy.deepcopy(dict(config))
@@ -82,31 +117,8 @@ def resolve_level1_config(config: Mapping[str, Any]) -> dict[str, Any]:
     cfg["tuning"] = bool(cfg.get("tuning", False))
     check_split_discipline(cfg)
 
-    chunking = dict(cfg.get("chunking") or {})
-    if "strategy" not in chunking:
-        raise ConfigError("chunking.strategy is required")
-    try:
-        chunking["params"] = resolve_params(chunking["strategy"], chunking.get("params"))
-    except ChunkingError as exc:
-        raise ConfigError(str(exc)) from exc
-    cfg["chunking"] = chunking
-
-    retrieval = dict(cfg.get("retrieval") or {})
-    retrieval.setdefault("method", "dense")
-    if retrieval["method"] not in ("dense", "bm25"):
-        raise ConfigError(f"retrieval.method must be dense or bm25, got {retrieval['method']!r}")
-    budget = retrieval.get("budget")
-    if isinstance(budget, bool) or not isinstance(budget, int) or budget < 1:
-        raise ConfigError(f"retrieval.budget must be a positive integer, got {budget!r}")
-    ks = retrieval.setdefault("top_k", [1, 3, 5])
-    if not isinstance(ks, list) or not all(
-        isinstance(k, int) and not isinstance(k, bool) and k >= 1 for k in ks
-    ):
-        raise ConfigError(f"retrieval.top_k must be a list of positive integers, got {ks!r}")
-    retrieval["top_k"] = sorted(set(ks))
-    if retrieval["method"] == "dense":
-        retrieval.setdefault("embedding_model", DEFAULT_MODEL_ID)
-    cfg["retrieval"] = retrieval
+    cfg["chunking"] = resolve_chunking(cfg.get("chunking"))
+    cfg["retrieval"] = resolve_retrieval(cfg.get("retrieval"), with_top_k=True)
 
     evaluation = dict(cfg.get("evaluation") or {})
     evaluation.setdefault("tau", DEFAULT_TAU)

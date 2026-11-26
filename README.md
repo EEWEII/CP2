@@ -35,3 +35,7 @@ Put the DeepSeek API key in a git-ignored `.env` file as `DEEPSEEK_API_KEY=...`,
 ```powershell
 pytest
 ```
+
+## Third-party code
+
+Answer F1 (`src/sarag/answer_eval.py`) is ported from the official QASPER evaluator in [allenai/qasper-led-baseline](https://github.com/allenai/qasper-led-baseline) (Apache License 2.0). A verbatim copy, used as a test reference, is in `tests/fixtures/official_qasper_evaluator.py`.

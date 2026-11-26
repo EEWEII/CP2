@@ -40,7 +40,11 @@ UNKNOWN_SECTION = "(section not found)"
 PROMPT_VERSION = 2
 """Bumped on every prompt change; recorded in run configs. Version 1 (one smoke test
 only) made the model answer "Unanswerable" to yes/no questions whose context showed
-that the paper does not do what is asked."""
+that the paper does not do what is asked.
+
+FROZEN at version 2 (2026-11-27) after the 50-question validation check of task 7.3
+(design D6). Do not change the prompt texts below: test-split results depend on them.
+The snapshot tests in ``tests/test_generation.py`` fail on any change."""
 
 ANSWER_RULES = """\
 Answer format:
@@ -302,6 +306,8 @@ class GeneratedAnswer:
     cached: bool
     finish_reason: str | None
     usage: dict[str, Any]
+    attempts: int = 0
+    """API calls made for this answer (0 when served from the cache)."""
 
 
 def generate_answer(
@@ -318,4 +324,5 @@ def generate_answer(
         cached=completion.cached,
         finish_reason=completion.finish_reason,
         usage=completion.usage,
+        attempts=completion.attempts,
     )

@@ -1,0 +1,16 @@
+# Task 7.3: 50 validation questions, used to check the prompt (design D6) before
+# it is frozen. Marked as tuning, so the split guard refuses it on test.
+name: l2-val-SEC+H-dense-B1000-n50
+split: validation
+tuning: true
+questions:
+  limit: 50
+  seed: 13
+chunking:
+  strategy: SEC+H
+retrieval:
+  method: dense
+  budget: 1000
+generation:
+  mode: retrieval
+  concurrency: 4

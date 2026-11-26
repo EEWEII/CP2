@@ -21,6 +21,7 @@ caller can record the failure for that question.
 from __future__ import annotations
 
 import os
+import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -146,6 +147,8 @@ class DeepSeekClient:
         self.max_delay = max_delay
         self._sleep = sleep
         self.api_calls = 0
+        """API calls made by this client (thread-safe; retries count separately)."""
+        self._calls_lock = threading.Lock()
         if client is None:
             from openai import OpenAI
 
@@ -172,7 +175,8 @@ class DeepSeekClient:
                 )
 
         for attempt in range(1, self.max_attempts + 1):
-            self.api_calls += 1
+            with self._calls_lock:
+                self.api_calls += 1
             try:
                 response = self._client.chat.completions.create(
                     model=self.model, messages=messages, **request_params

@@ -1,0 +1,4 @@
+{"question_id": "q-extractive", "predicted_answer": "The BERT encoder", "predicted_evidence": ["The encoder uses BERT."]}
+{"question_id": "q-yes-no", "predicted_answer": "No", "predicted_evidence": []}
+{"question_id": "q-unanswerable", "predicted_answer": "Unanswerable", "predicted_evidence": []}
+{"question_id": "q-abstractive", "predicted_answer": "an F1 of 0.9 on the test set", "predicted_evidence": []}
