@@ -132,10 +132,12 @@ The baselines get the same body text, but without structural boundaries. That is
 - **Model.** DeepSeek through its OpenAI-compatible API, with the model name in config (default `deepseek-chat`) and `temperature = 0`.
 - **Context.** Numbered context blocks `[1]..[n]`. Each block carries `section_name` and the chunk text.
 - **Prompt contract**, which keeps Answer F1 meaningful:
-  - Answer yes/no questions with exactly `Yes` or `No`.
-  - Output exactly `Unanswerable` if the context does not contain the answer.
-  - Otherwise give the shortest answer that works, preferably copied from the context.
+  - Answer yes/no questions with exactly `Yes` or `No`. Answer `No` when the context shows that the paper does not do or contain what is asked; in QASPER, `No` often means exactly that.
+  - Output exactly `Unanswerable` only when the context does not answer the question at all.
+  - Otherwise give the shortest answer that works, preferably copied from the context, combining blocks when the answer is spread over several.
   - Cite blocks as `[n]`. Citations are stripped before scoring.
+- **Clean answer.** Citation markers are removed and whitespace is trimmed. A bare yes/no/unanswerable answer with other casing or trailing punctuation (`No.`) becomes the exact form (`No`). The official F1 normalisation ignores this difference, so scores are unchanged.
+- **Prompt versions.** The prompt has a version number, recorded in every run config. In the 20-question smoke test (task 6.5), version 1 answered `Unanswerable` to 4 of 5 yes/no questions, including one whose evidence was in the context. Version 2 adds the `No` rule above: 3 of 5 correct, with answers of 4.35 words on average vs 10.24 for gold. The prompt is not tuned further on the smoke sample. Any further revision is decided on the Answer F1 of the 50-question validation run (task 7.3), and the prompt is frozen before the test runs.
 - **Cache.** Key is `sha256(model, messages, params)`. Requests and responses are stored in SQLite under `cache/`. Runs can resume after interruption and use limited concurrency.
 - **API key.** Read from the `DEEPSEEK_API_KEY` environment variable or a git-ignored `.env` file.
 
@@ -144,8 +146,8 @@ The baselines get the same body text, but without structural boundaries. That is
 - Use the official QASPER answer-F1 logic: SQuAD-style normalisation, token F1, and the maximum over annotators. `Yes`, `No`, and `Unanswerable` are treated as strings. The official evaluator from `allenai/qasper-led-baseline` is vendored or ported, with attribution, so scores can be compared with published numbers.
 - Report the overall score and a breakdown by gold answer type: extractive, abstractive, yes/no, unanswerable.
 - **Reference points:**
-  - *No-context*: the question only. Measures parametric knowledge and possible contamination.
-  - *Oracle*: the union of gold textual evidence paragraphs, without a budget. This is the upper bound.
+  - *No-context*: the question only, without the paper title. Measures parametric knowledge and possible contamination.
+  - *Oracle*: the union of the answering annotators' textual evidence, without a budget. `FLOAT SELECTED` and section-heading entries are removed, as in Level 1, and paragraphs are given in document order. A question with only figure/table evidence gets an empty context. This is the upper bound.
 - **Significance.** Paired bootstrap (1,000 resamples over questions) for key pairs, such as `SEC+H` vs `F` and `SEC` vs `P`, with 95% confidence intervals.
 
 ### D8. Experiment matrix and protocol
@@ -220,7 +222,8 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 - [The coverage threshold `tau` is arbitrary] → Sensitivity analysis at 0.3, 0.5, and 0.8.
 - [Some gold evidence entries are section headings, which `SEC`/`SEC+H` content never contains] → Removed from Level 1 evidence and counted (D5).
 - [`SEM` depends on hyperparameters and can look weak because of bad tuning] → Tune it on validation with the same effort as `SEC`.
-- [DeepSeek rate limits, outages, or model updates] → Resumable cached runs. Record the model name and run date in the config. Freeze the cache after the test runs.
+- [The model abstains too often (`Unanswerable` although the evidence is in the context), which lowers F1 for every strategy] → The `No` rule in the prompt (D6, version 2). Check per-type F1 and the share of `Unanswerable` answers on the validation run before freezing the prompt.
+- [DeepSeek rate limits, outages, or model updates] → Resumable cached runs. Record the model name and run date in the config. Freeze the cache after the test runs. `deepseek-chat` is an alias: on 2026-11-27 it answered as `deepseek-flash`, so the model name returned by the API is stored with every response.
 - [The PDF parser loses structure: reading-order errors in two-column layouts, front matter, figure text] → Docling chosen for its paragraph and heading quality (D9). Adapter rules handle the title and front matter, and RQ4 normalises recall by locatable evidence (D10).
 - [In RQ4, arXiv PDF versions can differ from QASPER text] → Findable-evidence normalisation, with excluded counts reported (D10).
 - [The four-week schedule may slip] → The week-2 checkpoint drops RQ4 first, then BM25. MUST items are protected.

@@ -14,11 +14,15 @@ The system SHALL give the language model the question and the retrieved chunks a
 - **THEN** the model receives blocks numbered [1], [2], [3] in rank order, each showing its section name and chunk text
 
 ### Requirement: Answer format contract
-The system SHALL instruct the model to answer yes/no questions with exactly `Yes` or `No`, to answer exactly `Unanswerable` when the context lacks the answer, and otherwise to give the shortest sufficient answer, preferably copied from the context.
+The system SHALL instruct the model to answer yes/no questions with exactly `Yes` or `No`, answering `No` when the context shows that the paper does not do or contain what is asked. It SHALL instruct the model to answer exactly `Unanswerable` only when the context does not answer the question at all, and otherwise to give the shortest sufficient answer, preferably copied from the context.
 
 #### Scenario: Yes/no question
 - **WHEN** the question is "Do they evaluate on English data?" and the context supports it
 - **THEN** the answer text after citations are removed is exactly `Yes`
+
+#### Scenario: Paper does not do what is asked
+- **WHEN** the question is "Do they start from a pretrained checkpoint?" and the context says the model is trained from scratch
+- **THEN** the answer text after citations are removed is exactly `No`
 
 #### Scenario: Missing information
 - **WHEN** the retrieved context does not contain the information asked for
@@ -36,11 +40,15 @@ Each answer SHALL include citation markers `[n]` that refer to context blocks. T
 - **THEN** the [7] marker is removed and is not reported as a citation
 
 ### Requirement: Clean answer text for scoring
-The system SHALL provide each answer with citation markers removed and surrounding whitespace trimmed, for use in evaluation.
+The system SHALL provide each answer with citation markers removed and surrounding whitespace trimmed, for use in evaluation. A bare `Yes`, `No` or `Unanswerable` answer with different casing or trailing punctuation SHALL be normalised to that exact form.
 
 #### Scenario: Stripping citations
 - **WHEN** the raw answer is "BERT and ELMo [1][3]"
 - **THEN** the clean answer is "BERT and ELMo"
+
+#### Scenario: Normalising a bare yes/no answer
+- **WHEN** the raw answer is "No."
+- **THEN** the clean answer is "No"
 
 ### Requirement: Reference generation modes
 The system SHALL support a no-context mode, where only the question is given, and an oracle mode, where the gold evidence paragraphs are given as context. Both modes SHALL use the same answer format contract.

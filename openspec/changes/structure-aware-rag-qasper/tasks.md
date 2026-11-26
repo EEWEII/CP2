@@ -53,7 +53,7 @@ Priority tags follow proposal.md: [MUST], [SHOULD], [COULD]. Week numbers follow
 
 - [ ] 7.1 Vendor or port the official QASPER answer-F1 logic, with attribution. Verify with tests showing that it matches the official evaluator's output on a fixture prediction file.
 - [ ] 7.2 Implement the answer-type breakdown (type taken from the best-matching annotator) and per-type counts. Verify with tests on fixture questions covering all four types.
-- [ ] 7.3 Implement the Level 2 run script (resumable via the cache) and reuse the Level 1 split guard, which refuses tuning runs on test. Verify by running 50 validation questions, interrupting, restarting, and confirming no duplicate API calls. Also verify that a tuning config on test is rejected.
+- [ ] 7.3 Implement the Level 2 run script (resumable via the cache) and reuse the Level 1 split guard, which refuses tuning runs on test. Verify by running 50 validation questions, interrupting, restarting, and confirming no duplicate API calls. Also verify that a tuning config on test is rejected. Use this run to check the prompt (design D6): report per-type F1 and the share of `Unanswerable` answers, and freeze the prompt version before any test run.
 - [ ] 7.4 Implement the paired bootstrap comparison (default 1,000 resamples, 95% CI). Verify with a test showing that identical runs give a difference of 0 and a CI containing 0.
 
 ## 8. Experiments (week 2) [MUST, marked items SHOULD]
