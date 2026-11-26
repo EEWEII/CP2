@@ -1,0 +1,14 @@
+# Level 1 smoke run (task 5.3): default strategy parameters, not tuned yet.
+name: l1-val-SEC+H-dense-B1000
+split: validation
+tuning: false
+chunking:
+  strategy: SEC+H
+retrieval:
+  method: dense
+  budget: 1000
+  top_k: [1, 3, 5]
+evaluation:
+  tau: 0.5
+  thresholds: [0.3, 0.5, 0.8]
+  min_match: 3
