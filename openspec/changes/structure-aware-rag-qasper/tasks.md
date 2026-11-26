@@ -24,7 +24,7 @@ Priority tags follow proposal.md: [MUST], [SHOULD], [COULD]. Week numbers follow
 - [x] 3.5 Implement `SEC` (merge within a section up to the target length, never crossing sections). Verify with tests for the 4x80-token merge case and the no-section-crossing case from the chunking spec.
 - [x] 3.6 Implement `SEC+H` (same boundaries as `SEC`, plus a "title > section" prefix on embedded/displayed text only). Verify with tests for identical provenance to `SEC` and for the prefix format.
 - [x] 3.7 Implement `SEM` (sentence embeddings, percentile breakpoint, length cap, no use of section boundaries). Verify with a test showing that a planted topic shift produces a boundary, and that no chunk exceeds the cap.
-- [x] 3.8 Add a chunk-statistics script (chunk count, mean/max length per strategy) over the validation split. Verify that it runs and that no chunk exceeds 512 tokens for any strategy.
+- [x] 3.8 Add a chunk-statistics script (chunk count, mean/max length per strategy) over the validation split. Verify that it runs and that no chunk's model input (embedded text plus special tokens) exceeds 512 tokens for any strategy.
 
 ## 4. Retrieval (week 1) [MUST, BM25 SHOULD]
 

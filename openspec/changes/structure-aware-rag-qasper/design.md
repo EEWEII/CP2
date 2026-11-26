@@ -66,26 +66,32 @@ Proposed layout:
 Document(id, title, sections: [Section], captions: [str], source: "qasper" | "pdf-parser" | "plaintext")
 Section(index, name, paragraphs: [Paragraph])
 Paragraph(section_index, index, text)
-Chunk(id, doc_id, strategy, text, embed_text, provenance: [(section_index, paragraph_index, char_start, char_end)])
+Chunk(id, doc_id, strategy, index, text, prefix, n_tokens, provenance: [(section_index, paragraph_index, char_start, char_end)])
 ```
+
+`embed_text = prefix + "\n" + text`, or just `text` when there is no prefix.
 
 - The abstract becomes section 0, named `Abstract`.
 - `source` is `pdf-parser` for both GROBID and Docling output. The parser actually used is recorded in the run config, not in the label.
 - `embed_text` can differ from `text`. For example, `SEC+H` adds a heading prefix that is embedded but not counted as paper content.
+- Joining the provenance span texts with a blank line (`\n\n`) gives `text` exactly. A span with `paragraph_index = -1` points into the section heading (`Section.name`), because `F` and `SEM` chunks contain heading lines.
 - Provenance lets the app show exact source locations and lets evaluation trace chunks back to paragraphs.
 
 ### D3. Chunking strategies
 
-All lengths use the tokenizer of the embedding model (`bge-base-en-v1.5`, 512-token limit). Default sizes below are tuned on the validation split only.
+All lengths use the tokenizer of the embedding model (`bge-base-en-v1.5`) and count content tokens, without special tokens. The model reads at most 512 input tokens, and `[CLS]`/`[SEP]` take 2 of them, so a chunk's embedded text holds at most **510** content tokens. "Cap" below means this limit. Default sizes below are tuned on the validation split only.
 
 | Id | Input view | Rule | Defaults |
 |---|---|---|---|
-| `F` | Linearised text: headings appear as plain lines, as in naive PDF-to-text | Sliding window over tokens | 256 tokens, overlap 50 |
-| `SEM` | Same linearised text | Split into sentences, embed them with the same bge model, and break where the cosine distance between adjacent sentences is above the 95th percentile. Hard cap of 512 tokens. | Percentile 95, cap 512 |
-| `P` | Structured | One paragraph per chunk. Paragraphs over 512 tokens are split at sentence boundaries. | - |
-| `SEC` | Structured | Merge consecutive paragraphs *within one section* until reaching the target length. Never cross a section boundary. Never split a paragraph unless it is longer than the cap. | Target 256, cap 512 |
-| `SEC+H` | Structured | `SEC`, with `embed_text = "{title} > {section_name}\n{text}"`. The prefix is also shown to the generator. | Same as `SEC` |
+| `F` | Linearised text: headings appear as plain lines, as in naive PDF-to-text | Sliding window over tokens. A window that starts or ends inside a word can re-tokenise 1-2 tokens longer (max 258 at size 256 on validation). The recounted length is used everywhere else. | 256 tokens, overlap 50 |
+| `SEM` | Same linearised text | Split into sentences, embed them with the same bge model, and break where the cosine distance between adjacent sentences is above the 95th percentile. Hard cap of 510 tokens. | Percentile 95, cap 510 |
+| `P` | Structured | One paragraph per chunk. Paragraphs over 510 tokens are split at sentence boundaries. | - |
+| `SEC` | Structured | Merge consecutive paragraphs *within one section* until reaching the target length. Never cross a section boundary. Never split a paragraph unless it is longer than the cap. In each section the cap is 510 minus the length of that section's `SEC+H` prefix, so `SEC` and `SEC+H` share boundaries and the `SEC+H` embedded text still fits. | Target 256, cap 510 |
+| `SEC+H` | Structured | `SEC`, with `embed_text = "{title} > {section_name}\n{text}"`. The prefix is also shown to the generator. Nested section names are written as `Title > Method > Encoder`. | Same as `SEC` |
 | `HIER` (COULD) | Structured | Retrieve on `P` chunks, then expand each hit to its `SEC` parent within the budget | - |
+
+- **Linearised view** (`F`, `SEM`): each section heading is a line of its own, followed by its paragraphs, and blocks are joined by a blank line. A nested heading shows only its last `:::` part (`Encoder`), as a PDF would. The paper title is not included, consistent with the `SEC+H` prefix not counting as paper content.
+- **Sentences** are split by a rule-based splitter that handles abbreviations, initials, and decimals. A single sentence over the cap is cut into token windows.
 
 The baselines get the same body text, but without structural boundaries. That isolates *use of structure* as the variable under test.
 
@@ -188,6 +194,7 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 
 - Python 3.11 in a virtual environment. PyTorch with CUDA for embeddings. Dependencies are pinned in `pyproject.toml`.
 - Tests use `pytest` on small fixture documents: chunker invariants (no section crossing for `SEC`, provenance correctness, length caps), the coverage metric, and the budget packer.
+- Tests that load the bge model are marked `model` (`pytest -m model`). Tests that need the QASPER download are marked `data` (`pytest -m data`). Both are skipped by default.
 
 ### D13. Four-week plan
 

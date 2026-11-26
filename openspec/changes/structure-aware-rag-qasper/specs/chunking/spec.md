@@ -29,7 +29,7 @@ Every chunk SHALL record its strategy, its document identifier, and its provenan
 - **THEN** concatenating the source text at its provenance spans yields the chunk's content text, ignoring whitespace used to join paragraphs
 
 ### Requirement: Single length measure
-All chunk lengths and caps SHALL be measured in tokens of the retrieval embedding model's tokenizer. No chunk's embedded text SHALL exceed the embedding model's maximum input length.
+All chunk lengths and caps SHALL be measured in tokens of the retrieval embedding model's tokenizer. No chunk's embedded text, together with the model's special tokens, SHALL exceed the embedding model's maximum input length.
 
 #### Scenario: Long paragraph is capped
 - **WHEN** a document contains a paragraph longer than the maximum chunk length
@@ -57,7 +57,11 @@ Strategy `P` SHALL produce one chunk per paragraph. A paragraph longer than the 
 - **THEN** exactly 12 chunks are produced, each containing exactly one paragraph
 
 ### Requirement: Section-bounded merging (SEC)
-Strategy `SEC` SHALL merge consecutive whole paragraphs within the same section until adding the next paragraph would exceed the target length. A chunk SHALL never contain text from more than one section. A paragraph SHALL only be split when it alone exceeds the maximum length.
+Strategy `SEC` SHALL merge consecutive whole paragraphs within the same section until adding the next paragraph would exceed the target length. A chunk SHALL never contain text from more than one section. A paragraph SHALL only be split when it alone exceeds the maximum length, which for `SEC` is reduced by the length of the section's `SEC+H` heading prefix.
+
+#### Scenario: Room reserved for the heading prefix
+- **WHEN** a paragraph fits the maximum length on its own but not together with its section's `SEC+H` prefix
+- **THEN** `SEC` and `SEC+H` both split it at the same sentence boundaries
 
 #### Scenario: Short paragraphs merged within a section
 - **WHEN** a section contains four paragraphs of 80 tokens each and the target length is 256
@@ -68,7 +72,7 @@ Strategy `SEC` SHALL merge consecutive whole paragraphs within the same section 
 - **THEN** the two paragraphs are placed in different chunks
 
 ### Requirement: Heading-context variant (SEC+H)
-Strategy `SEC+H` SHALL produce the same content chunks as `SEC` with the same parameters, and SHALL prefix each chunk's embedded and displayed text with `"<title> > <section name>"`. The prefix SHALL NOT be counted as paper content for evidence coverage.
+Strategy `SEC+H` SHALL produce the same content chunks as `SEC` with the same parameters, and SHALL prefix each chunk's embedded and displayed text with `"<title> > <section name>"`. A nested section name such as `Method ::: Encoder` is written as `Method > Encoder`. The prefix SHALL NOT be counted as paper content for evidence coverage.
 
 #### Scenario: Same boundaries as SEC
 - **WHEN** a document is chunked with `SEC` and with `SEC+H` using the same parameters
