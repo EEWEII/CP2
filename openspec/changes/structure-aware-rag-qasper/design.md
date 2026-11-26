@@ -1,0 +1,214 @@
+# Design
+
+## Context
+
+- The repository starts empty, apart from OpenSpec. See `proposal.md` (Why, What Changes) for motivation, research questions, and priorities.
+- **Data.** QASPER (`allenai/qasper` on Hugging Face) has one record per paper with these fields:
+  - `title`, `abstract`
+  - `full_text.section_name[]` and `full_text.paragraphs[][]` (paragraphs grouped by section)
+  - `figures_and_tables[]` (`caption`, `file`)
+  - `qas[]`, where each answer has `unanswerable`, `extractive_spans`, `yes_no`, `free_form_answer`, `evidence`, and `highlighted_evidence`
+
+  Textual `evidence` entries are whole paragraphs. Figure/table evidence starts with `FLOAT SELECTED`. Splits: train 888 papers / 2,593 questions, validation 281 / 1,005, test 416 / about 1,451.
+- **Task setting.** Every QASPER question is about one known paper, so retrieval is *within a single paper*. That matches the application, which answers questions about one uploaded PDF.
+- **Hardware.** RTX 4070 Laptop GPU (8 GB VRAM), i9-14900HX, 16 GB RAM, Windows 11. Generation uses the DeepSeek API.
+- **Language.** All code, docs, UI, prompts, and thesis text are in English.
+- **Time.** About four weeks.
+
+## Goals / Non-Goals
+
+**Goals:**
+- A single core library used by both the experiment harness and the Streamlit app, so the best strategy in the experiments is exactly the one the app uses.
+- A fair comparison of chunkers: equal token budgets, one tokenizer, and one coverage definition for every strategy.
+- Fully reproducible runs: YAML configs, fixed seeds, cached embeddings and LLM calls, and saved per-question outputs.
+- Retrieval metrics (Level 1) that need no LLM, so they are cheap to run over the full matrix.
+
+**Non-Goals:**
+- A vector database or server infrastructure. Each paper yields at most a few hundred chunks, so in-memory search is enough.
+- Retrieval across the whole corpus. That is future work.
+- Matching state-of-the-art QASPER scores. The aim is a controlled comparison of chunkers.
+- Figure/table content understanding. Captions are kept in the document model but are not chunked specially.
+
+## Decisions
+
+### D1. Architecture: one core package, two consumers
+
+```
+                +---------------------------------------------+
+                |                 src/sarag/                  |
+                |  document | parsing | chunking | retrieval  |
+                |  generation | evaluation | cache | config   |
+                +-----------+-------------------+-------------+
+                            |                   |
+              +-------------v--------+   +------v-----------------+
+              | experiments/         |   | app/streamlit_app.py   |
+              |  configs/*.yaml      |   |  upload -> parse ->    |
+              |  run_retrieval.py    |   |  chunk -> retrieve ->  |
+              |  run_e2e.py          |   |  answer + citations    |
+              |  analyze.py          |   +------------------------+
+              +----------------------+
+```
+
+Proposed layout:
+
+- `src/sarag/`: the core package
+- `experiments/`: configs and run scripts
+- `app/`: the Streamlit app
+- `tests/`
+- `results/`: per-run outputs (git-ignored, except summary tables)
+- `cache/`: embeddings and LLM calls (git-ignored)
+
+*Alternative considered:* separate code for experiments and the app. Rejected because the two copies could drift, and the thesis could no longer claim that the evaluated method is the one deployed.
+
+### D2. Shared document model
+
+```
+Document(id, title, sections: [Section], captions: [str], source: "qasper" | "grobid" | "docling" | "plaintext")
+Section(index, name, paragraphs: [Paragraph])
+Paragraph(section_index, index, text)
+Chunk(id, doc_id, strategy, text, embed_text, provenance: [(section_index, paragraph_index, char_start, char_end)])
+```
+
+- The abstract becomes section 0, named `Abstract`.
+- `embed_text` can differ from `text`. For example, `SEC+H` adds a heading prefix that is embedded but not counted as paper content.
+- Provenance lets the app show exact source locations and lets evaluation trace chunks back to paragraphs.
+
+### D3. Chunking strategies
+
+All lengths use the tokenizer of the embedding model (`bge-base-en-v1.5`, 512-token limit). Default sizes below are tuned on the validation split only.
+
+| Id | Input view | Rule | Defaults |
+|---|---|---|---|
+| `F` | Linearised text: headings appear as plain lines, as in naive PDF-to-text | Sliding window over tokens | 256 tokens, overlap 50 |
+| `SEM` | Same linearised text | Split into sentences, embed them with the same bge model, and break where the cosine distance between adjacent sentences is above the 95th percentile. Hard cap of 512 tokens. | Percentile 95, cap 512 |
+| `P` | Structured | One paragraph per chunk. Paragraphs over 512 tokens are split at sentence boundaries. | - |
+| `SEC` | Structured | Merge consecutive paragraphs *within one section* until reaching the target length. Never cross a section boundary. Never split a paragraph unless it is longer than the cap. | Target 256, cap 512 |
+| `SEC+H` | Structured | `SEC`, with `embed_text = "{title} > {section_name}\n{text}"`. The prefix is also shown to the generator. | Same as `SEC` |
+| `HIER` (COULD) | Structured | Retrieve on `P` chunks, then expand each hit to its `SEC` parent within the budget | - |
+
+The baselines get the same body text, but without structural boundaries. That isolates *use of structure* as the variable under test.
+
+`SEC+H` vs `SEC` is the ablation for heading context (RQ3). `P` vs `SEC` is the ablation for section-level merging.
+
+### D4. Retrieval and the token budget
+
+- **Dense.** `BAAI/bge-base-en-v1.5` on the GPU, with the bge query instruction prefix. Embeddings are normalised and scored by cosine similarity in NumPy, one paper at a time. Chunk embeddings are cached on disk by `(strategy, params_hash, doc_id)`.
+- **BM25 (SHOULD).** `rank_bm25` on lower-cased, tokenised `embed_text`.
+- **Token budget (primary).** Take chunks in rank order until the budget *B* is reached, and truncate the last chunk so the total is exactly *B* tokens. Level 1 uses *B* in {500, 1000, 2000}. Level 2 uses *B* = 1000.
+- **Top-k** results (k in {1, 3, 5}) are reported as secondary numbers only.
+
+*Why a budget instead of top-k:* larger chunks raise recall under top-k simply because they include more text, so top-k alone would reward chunk size rather than chunk quality.
+
+### D5. Evidence coverage, one definition for every setting
+
+- For each gold textual evidence paragraph *e*, normalise *e* and every retrieved chunk the same way: lower-case, collapse whitespace, use word tokens.
+- Coverage is `cov(e) = |tokens of e matched in retrieved text| / |tokens of e|`.
+  - Matched tokens are counted with sequence alignment (`difflib.SequenceMatcher`-style matching blocks).
+  - Each chunk is aligned against *e* separately, and the matched positions are combined across chunks.
+- *e* counts as **retrieved** when `cov(e) >= tau`, with `tau = 0.5` by default and a sensitivity check at 0.3 and 0.8.
+- Metrics per question:
+  - **Evidence Recall@B**: fraction of gold evidence paragraphs retrieved.
+  - **Any-Hit@B**: at least one evidence paragraph retrieved.
+  - **MRR**: rank of the first chunk that alone covers any evidence paragraph to at least `tau`.
+- **Multiple annotators.** Compute the metrics per annotator and take the maximum, as the official evaluator does for answers.
+- **Excluded from Level 1:** unanswerable questions and questions with only `FLOAT SELECTED` evidence. Excluded counts are reported.
+
+*Why alignment rather than paragraph ids:* `F` and `SEM` chunks cross paragraph boundaries, and RQ4 parsed text has different paragraph boundaries. Text alignment gives one metric that works for every strategy and every source of structure.
+
+### D6. Answer generation
+
+- **Model.** DeepSeek through its OpenAI-compatible API, with the model name in config (default `deepseek-chat`) and `temperature = 0`.
+- **Context.** Numbered context blocks `[1]..[n]`. Each block carries `section_name` and the chunk text.
+- **Prompt contract**, which keeps Answer F1 meaningful:
+  - Answer yes/no questions with exactly `Yes` or `No`.
+  - Output exactly `Unanswerable` if the context does not contain the answer.
+  - Otherwise give the shortest answer that works, preferably copied from the context.
+  - Cite blocks as `[n]`. Citations are stripped before scoring.
+- **Cache.** Key is `sha256(model, messages, params)`. Requests and responses are stored in SQLite under `cache/`. Runs can resume after interruption and use limited concurrency.
+- **API key.** Read from the `DEEPSEEK_API_KEY` environment variable or a git-ignored `.env` file.
+
+### D7. Answer evaluation
+
+- Use the official QASPER answer-F1 logic: SQuAD-style normalisation, token F1, and the maximum over annotators. `Yes`, `No`, and `Unanswerable` are treated as strings. The official evaluator from `allenai/qasper-led-baseline` is vendored or ported, with attribution, so scores can be compared with published numbers.
+- Report the overall score and a breakdown by gold answer type: extractive, abstractive, yes/no, unanswerable.
+- **Reference points:**
+  - *No-context*: the question only. Measures parametric knowledge and possible contamination.
+  - *Oracle*: the union of gold textual evidence paragraphs, without a budget. This is the upper bound.
+- **Significance.** Paired bootstrap (1,000 resamples over questions) for key pairs, such as `SEC+H` vs `F` and `SEC` vs `P`, with 95% confidence intervals.
+
+### D8. Experiment matrix and protocol
+
+```
+Level 1 (local, cheap):  {F, SEM, P, SEC, SEC+H} x {dense, BM25} x B in {500, 1000, 2000}
+Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-context  +  oracle
+```
+
+- Tune on validation: `F` size/overlap, the `SEM` percentile, and the `SEC` target, each from a small grid using Level 1 Evidence Recall@1000.
+- Freeze the configs, then run on test once.
+- Every run writes:
+  - `results/<run_id>/config.yaml`
+  - `per_question.jsonl` (retrieved chunk ids, coverage, answer, and scores)
+  - `summary.json`
+- `analyze.py` builds the thesis tables and plots from these files.
+
+### D9. PDF parsing for the app and for RQ4
+
+- **Spike, time-boxed to half a day.** Parse about 5 QASPER papers with:
+  - GROBID: the Docker image, returning TEI XML.
+  - Docling: `pip install`.
+
+  Compare heading accuracy, paragraph boundaries, noise (headers, footers, references), Windows setup effort, and speed. Choose one parser for the app. Docling is the fallback if Docker is a problem.
+- Both parsers map into the D2 document model with `source` set. References and appendix sections are dropped after the `References` heading.
+- **Plain-text fallback.** PyMuPDF text with no structure, where only `F` and `SEM` apply. This is also the "no structure" condition in RQ4.
+
+### D10. RQ4 parser robustness (SHOULD, decided at the week-2 checkpoint)
+
+- **Data.** A subset of 50-100 test papers. Download arXiv PDFs by QASPER id.
+- **Structure sources compared:** QASPER full text (reference), the chosen parser, and plain text.
+- **Strategies:** `F` and `SEC+H`, measured with Level 1 metrics only.
+- **Evidence matching.** Gold evidence is matched to parsed text with the D5 metric unchanged. Before scoring, check whether each gold evidence paragraph can be found anywhere in the parsed document (`cov >= tau` against the whole document). Questions whose evidence cannot be found are reported, and recall is normalised by findable evidence.
+- QASPER's full text comes from S2ORC, which was itself produced by PDF parsing. The thesis therefore calls it "curated parsed structure", not ground truth.
+
+### D11. Streamlit application
+
+```
+[Upload PDF] -> parse (D9, cached by file hash) -> chunk with winning strategy (default SEC+H)
+            -> embed (bge, GPU) -> question box -> retrieve (B = 1000) -> DeepSeek answer
+            -> answer with [n] citations -> expandable panels: section name + source paragraph text
+```
+
+- **Sidebar:** strategy selector (for demonstrations and the thesis case studies), budget, and a toggle to show retrieved chunks.
+- **Validation:** functional tests of the core library plus 3-5 documented case demonstrations. No user study.
+
+### D12. Environment
+
+- Python 3.11 in a virtual environment. PyTorch with CUDA for embeddings. Dependencies are pinned in `pyproject.toml`.
+- Tests use `pytest` on small fixture documents: chunker invariants (no section crossing for `SEC`, provenance correctness, length caps), the coverage metric, and the budget packer.
+
+### D13. Four-week plan
+
+| Week | Work |
+|---|---|
+| 1 | QASPER loader + document model, the 5 chunkers + tests, dense retrieval, the coverage metric, first Level 1 numbers on validation, parser spike |
+| 2 | Tuning on validation, the DeepSeek generator + cache, the Answer F1 evaluator, Level 2 runs, BM25. **Checkpoint:** if the Level 1 and Level 2 test results are done, RQ4 stays in scope; otherwise it moves to future work. Start writing the methods and experimental-setup chapters. |
+| 3 | Streamlit app, RQ4 (if kept), significance tests, analysis tables and plots |
+| 4 | Thesis writing, case demonstrations, buffer |
+
+## Risks / Trade-offs
+
+- [Verbose LLM answers deflate token F1, so scores would measure style rather than retrieval] → Strict output contract in the prompt (D6). Check answer lengths on validation, and report how often the model outputs Yes/No/Unanswerable.
+- [The LLM may already know QASPER papers] → The no-context baseline measures this. Conclusions rest on differences between chunkers under the same generator.
+- [Larger chunks look better under top-k] → The primary metric uses a fixed token budget (D4).
+- [The coverage threshold `tau` is arbitrary] → Sensitivity analysis at 0.3, 0.5, and 0.8.
+- [`SEM` depends on hyperparameters and can look weak because of bad tuning] → Tune it on validation with the same effort as `SEC`.
+- [DeepSeek rate limits, outages, or model updates] → Resumable cached runs. Record the model name and run date in the config. Freeze the cache after the test runs.
+- [GROBID on Windows needs Docker] → Docling fallback (D9).
+- [In RQ4, arXiv PDF versions can differ from QASPER text] → Findable-evidence normalisation, with excluded counts reported (D10).
+- [The four-week schedule may slip] → The week-2 checkpoint drops RQ4 first, then BM25. MUST items are protected.
+- [Within-paper retrieval does not show corpus-scale behaviour] → Stated as a limitation and listed as future work.
+
+## Open Questions
+
+- Final default values for the `SEC` target size, the `F` window, and the `SEM` percentile. These come out of validation tuning and do not change the design.
+- GROBID or Docling. Settled by the D9 spike; both map to the same document model.
+- The exact DeepSeek model version available at run time. It is recorded in run configs.
