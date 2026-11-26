@@ -43,7 +43,7 @@ The system SHALL also support returning the top k ranked chunks without truncati
 - **THEN** exactly the three highest-scoring chunks are returned untruncated
 
 ### Requirement: Embedding reuse
-The system SHALL cache chunk embeddings, keyed by strategy, strategy parameters, and document. Unchanged chunks SHALL NOT be embedded again in later runs.
+The system SHALL cache chunk embeddings, keyed by strategy, strategy parameters, and document. Unchanged chunks SHALL NOT be embedded again in later runs. A cached entry SHALL only be reused when the chunk texts it was computed from are unchanged.
 
 #### Scenario: Second run reuses embeddings
 - **WHEN** an experiment is rerun with the same strategy, parameters, and documents
@@ -51,4 +51,8 @@ The system SHALL cache chunk embeddings, keyed by strategy, strategy parameters,
 
 #### Scenario: Changed parameters invalidate the cache
 - **WHEN** the strategy parameters change
+- **THEN** embeddings are recomputed for the new chunks
+
+#### Scenario: Changed chunk texts invalidate the cache
+- **WHEN** the chunk texts of a document change while the strategy, parameters, and document are unchanged
 - **THEN** embeddings are recomputed for the new chunks

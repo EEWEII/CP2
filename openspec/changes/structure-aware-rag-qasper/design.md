@@ -99,9 +99,10 @@ The baselines get the same body text, but without structural boundaries. That is
 
 ### D4. Retrieval and the token budget
 
-- **Dense.** `BAAI/bge-base-en-v1.5` on the GPU, with the bge query instruction prefix. Embeddings are normalised and scored by cosine similarity in NumPy, one paper at a time. Chunk embeddings are cached on disk by `(strategy, params_hash, doc_id)`.
-- **BM25 (SHOULD).** `rank_bm25` on lower-cased, tokenised `embed_text`.
-- **Token budget (primary).** Take chunks in rank order until the budget *B* is reached, and truncate the last chunk so the total is exactly *B* tokens. Level 1 uses *B* in {500, 1000, 2000}. Level 2 uses *B* = 1000.
+- **Dense.** `BAAI/bge-base-en-v1.5` on the GPU. The bge query instruction (`Represent this sentence for searching relevant passages: `) is added to the question only, not to chunks. Embeddings are normalised and scored by cosine similarity in NumPy, one paper at a time. Ties are broken by document order (chunk index), for both methods.
+- **Embedding cache.** Chunk embeddings are cached on disk by `(strategy, params_hash, doc_id)`, under a directory for the embedding model and revision: `cache/embeddings/<model@revision>/<strategy>/<params_hash>/<doc_id>.npz`. Each entry also stores a SHA-256 fingerprint of the embedded texts. If the texts no longer match, for example after a chunker code change with unchanged parameters, the embeddings are recomputed, so a stale entry is never used.
+- **BM25 (SHOULD).** `rank_bm25` `BM25Okapi` with its defaults (k1 = 1.5, b = 0.75, epsilon = 0.25) on lower-cased word tokens of `embed_text`. Its IDF is zero for a term found in exactly half of a paper's chunks. This only matters for papers with very few chunks.
+- **Token budget (primary).** Take chunks in rank order until the budget *B* is reached, and truncate the last chunk so the total is exactly *B* tokens. The cut falls at the end of a token in the chunk's original tokenisation, and the truncated chunk records that token count. If the cut falls inside a word, re-tokenising the shorter text on its own can give 1-2 tokens more or fewer; the budget is defined on the original tokens. A truncated chunk keeps its id and prefix, and its provenance is cut to match its text. Level 1 uses *B* in {500, 1000, 2000}. Level 2 uses *B* = 1000.
 - **Top-k** results (k in {1, 3, 5}) are reported as secondary numbers only.
 
 *Why a budget instead of top-k:* larger chunks raise recall under top-k simply because they include more text, so top-k alone would reward chunk size rather than chunk quality.
