@@ -42,12 +42,23 @@ The system SHALL report Evidence Recall@B, Any-Hit@B, and MRR for each question.
 - **WHEN** a question has two annotators whose evidence recalls are 0.5 and 1.0
 - **THEN** the reported Evidence Recall for that question is 1.0
 
+### Requirement: Heading evidence removal
+Retrieval metrics SHALL NOT use gold evidence entries that are section headings. An entry is a heading when, after trimming whitespace and a trailing colon, it equals a section name of the paper or the last `:::` part of one. The number of removed heading entries SHALL be reported.
+
+#### Scenario: Section-heading evidence removed
+- **WHEN** an annotator's evidence contains the entry "Experiments ::: Results" and the paper has a section with that name
+- **THEN** that entry is not used for retrieval metrics and is counted as removed heading evidence
+
 ### Requirement: Retrieval evaluation exclusions
-Retrieval metrics SHALL exclude questions that every annotator marked unanswerable and questions whose evidence is only figure/table evidence. The number of excluded questions SHALL be reported for each reason.
+Retrieval metrics SHALL exclude questions that every annotator marked unanswerable, questions whose evidence is only figure/table evidence, and questions whose remaining evidence is only section headings. The number of excluded questions SHALL be reported for each reason.
 
 #### Scenario: Unanswerable question excluded
 - **WHEN** every annotator of a question marked it unanswerable
 - **THEN** the question is left out of retrieval metrics and counted under the unanswerable exclusion
+
+#### Scenario: Heading-only question excluded
+- **WHEN** every evidence entry of an answerable question is a section heading or figure/table evidence, and at least one is a heading
+- **THEN** the question is left out of retrieval metrics and counted under the heading-only exclusion
 
 ### Requirement: Answer F1 compatible with the official QASPER evaluation
 The system SHALL compute answer F1 using the official QASPER normalisation and token-F1 definitions, taking the maximum over annotators. Yes/no answers are compared as `Yes`/`No` and unanswerable answers as `Unanswerable`.

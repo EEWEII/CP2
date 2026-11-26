@@ -3,13 +3,13 @@
 ## Context
 
 - The repository starts empty, apart from OpenSpec. See `proposal.md` (Why, What Changes) for motivation, research questions, and priorities.
-- **Data.** QASPER (`allenai/qasper` on Hugging Face) has one record per paper with these fields:
+- **Data.** QASPER (`allenai/qasper` on Hugging Face) has one record per paper with these fields. It is read from the dataset's auto-converted parquet branch (`refs/convert/parquet`), pinned to a fixed commit, because the main branch only ships a loading script that current `datasets` no longer runs.
   - `title`, `abstract`
   - `full_text.section_name[]` and `full_text.paragraphs[][]` (paragraphs grouped by section)
   - `figures_and_tables[]` (`caption`, `file`)
   - `qas[]`, where each answer has `unanswerable`, `extractive_spans`, `yes_no`, `free_form_answer`, `evidence`, and `highlighted_evidence`
 
-  Textual `evidence` entries are whole paragraphs. Figure/table evidence starts with `FLOAT SELECTED`. Splits: train 888 papers / 2,593 questions, validation 281 / 1,005, test 416 / about 1,451.
+  Textual `evidence` entries are usually whole paragraphs (92% match a body paragraph exactly). The rest are paragraph fragments and, in 488 cases (about 4%), section headings. Figure/table evidence starts with `FLOAT SELECTED`. Splits: train 888 papers / 2,593 questions, validation 281 / 1,005, test 416 / 1,451.
 - **Task setting.** Every QASPER question is about one known paper, so retrieval is *within a single paper*. That matches the application, which answers questions about one uploaded PDF.
 - **Hardware.** RTX 4070 Laptop GPU (8 GB VRAM), i9-14900HX, 16 GB RAM, Windows 11. Generation uses the DeepSeek API.
 - **Language.** All code, docs, UI, prompts, and thesis text are in English.
@@ -63,13 +63,14 @@ Proposed layout:
 ### D2. Shared document model
 
 ```
-Document(id, title, sections: [Section], captions: [str], source: "qasper" | "grobid" | "docling" | "plaintext")
+Document(id, title, sections: [Section], captions: [str], source: "qasper" | "pdf-parser" | "plaintext")
 Section(index, name, paragraphs: [Paragraph])
 Paragraph(section_index, index, text)
 Chunk(id, doc_id, strategy, text, embed_text, provenance: [(section_index, paragraph_index, char_start, char_end)])
 ```
 
 - The abstract becomes section 0, named `Abstract`.
+- `source` is `pdf-parser` for both GROBID and Docling output. The parser actually used is recorded in the run config, not in the label.
 - `embed_text` can differ from `text`. For example, `SEC+H` adds a heading prefix that is embedded but not counted as paper content.
 - Provenance lets the app show exact source locations and lets evaluation trace chunks back to paragraphs.
 
@@ -111,7 +112,10 @@ The baselines get the same body text, but without structural boundaries. That is
   - **Any-Hit@B**: at least one evidence paragraph retrieved.
   - **MRR**: rank of the first chunk that alone covers any evidence paragraph to at least `tau`.
 - **Multiple annotators.** Compute the metrics per annotator and take the maximum, as the official evaluator does for answers.
-- **Excluded from Level 1:** unanswerable questions and questions with only `FLOAT SELECTED` evidence. Excluded counts are reported.
+- **Section-heading evidence.** A textual evidence entry is a heading if, after trimming whitespace and a trailing colon, it equals one of the paper's section names or the last `:::` part of one. Heading entries are removed from the evidence used for Level 1, and the number removed is reported.
+- **Excluded from Level 1:** unanswerable questions, questions with only `FLOAT SELECTED` evidence, and questions whose remaining evidence is only headings (possibly alongside `FLOAT SELECTED` entries). Excluded counts are reported for each reason.
+
+*Why remove heading evidence:* `F` and `SEM` see headings as plain lines in the linearised text, but `SEC` and `SEC+H` content contains no headings, and the `SEC+H` prefix is not counted. Keeping heading evidence would favour the structure-agnostic baselines by construction. It touches 44 validation and 87 test questions.
 
 *Why alignment rather than paragraph ids:* `F` and `SEM` chunks cross paragraph boundaries, and RQ4 parsed text has different paragraph boundaries. Text alignment gives one metric that works for every strategy and every source of structure.
 
@@ -158,7 +162,7 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
   - Docling: `pip install`.
 
   Compare heading accuracy, paragraph boundaries, noise (headers, footers, references), Windows setup effort, and speed. Choose one parser for the app. Docling is the fallback if Docker is a problem.
-- Both parsers map into the D2 document model with `source` set. References and appendix sections are dropped after the `References` heading.
+- Both parsers map into the D2 document model with `source = "pdf-parser"`, and the parser name is recorded in the run config. References and appendix sections are dropped after the `References` heading.
 - **Plain-text fallback.** PyMuPDF text with no structure, where only `F` and `SEM` apply. This is also the "no structure" condition in RQ4.
 
 ### D10. RQ4 parser robustness (SHOULD, decided at the week-2 checkpoint)
@@ -200,6 +204,7 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 - [The LLM may already know QASPER papers] → The no-context baseline measures this. Conclusions rest on differences between chunkers under the same generator.
 - [Larger chunks look better under top-k] → The primary metric uses a fixed token budget (D4).
 - [The coverage threshold `tau` is arbitrary] → Sensitivity analysis at 0.3, 0.5, and 0.8.
+- [Some gold evidence entries are section headings, which `SEC`/`SEC+H` content never contains] → Removed from Level 1 evidence and counted (D5).
 - [`SEM` depends on hyperparameters and can look weak because of bad tuning] → Tune it on validation with the same effort as `SEC`.
 - [DeepSeek rate limits, outages, or model updates] → Resumable cached runs. Record the model name and run date in the config. Freeze the cache after the test runs.
 - [GROBID on Windows needs Docker] → Docling fallback (D9).

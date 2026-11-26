@@ -36,7 +36,7 @@ Priority tags follow proposal.md: [MUST], [SHOULD], [COULD]. Week numbers follow
 ## 5. Retrieval evaluation (week 1) [MUST]
 
 - [ ] 5.1 Implement the evidence coverage metric (normalisation, in-order token matching, union across chunks, prefix excluded). Verify with tests for the verbatim, split-across-chunks (0.4 + 0.3 = 0.7), and prefix-only scenarios.
-- [ ] 5.2 Implement Evidence Recall@B, Any-Hit@B, and MRR with the maximum over annotators, plus the exclusion rules and exclusion counts. Verify with tests for the multi-annotator and unanswerable-exclusion scenarios.
+- [ ] 5.2 Implement Evidence Recall@B, Any-Hit@B, and MRR with the maximum over annotators, plus section-heading evidence removal, the exclusion rules (unanswerable, figure/table-only, heading-only), and their counts. Verify with tests for the multi-annotator, unanswerable-exclusion, heading-evidence-removal, and heading-only-exclusion scenarios.
 - [ ] 5.3 Implement the Level 1 run script, writing `per_question.jsonl` and `summary.json`. Verify by running `F` and `SEC+H` with dense retrieval at B = 1000 on the validation split and checking the run directory contents.
 - [ ] 5.4 Implement threshold sensitivity recomputed from saved records. Verify that recomputing a completed run at tau = 0.8 needs no retriever calls.
 - [ ] 5.5 Run the parser spike (design D9): parse 5 QASPER papers with GROBID and Docling, and record the comparison and the chosen parser in `docs/parser-spike.md`. Verify that the document exists and names the chosen parser.
