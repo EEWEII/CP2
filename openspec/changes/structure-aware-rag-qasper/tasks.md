@@ -91,6 +91,8 @@ Note: group 9 results are in `results/tables/rq4_level1.md` (from `experiments/r
 - [x] 11.3 [SHOULD] Analyse the per-answer-type breakdown and select 3-5 qualitative examples where strategies differ. Verify that the examples are saved with question, retrieved chunks, and answers per strategy.
 - [x] 11.4 Prepare 3-5 application case demonstrations (screenshots plus a short description each). Verify that they are stored under `docs/case-studies/`.
 
+Note: group 11 outputs are in `results/tables/` (`level1_test`, `level2_test`, `answer_types_test`, `threshold_sensitivity_test`, `significance_test`, `qualitative_examples`, `rq4_level1`), `results/figures/`, and `docs/case-studies/`. The Docling author-name headings found in case 1 are recorded as a limitation, not fixed (design D9).
+
 ## 12. Integration checks (week 4)
 
 - [ ] 12.1 Run the full test suite. Verify that `pytest` passes with no failures.

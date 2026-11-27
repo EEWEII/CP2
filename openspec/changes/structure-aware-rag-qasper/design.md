@@ -55,7 +55,7 @@ Proposed layout:
 - `experiments/`: configs and run scripts
 - `app/`: the Streamlit app
 - `tests/`
-- `results/`: per-run outputs (git-ignored, except summary tables)
+- `results/`: per-run outputs (git-ignored, except the summary tables in `results/tables/` and the figures in `results/figures/`)
 - `cache/`: embeddings and LLM calls (git-ignored)
 
 *Alternative considered:* separate code for experiments and the app. Rejected because the two copies could drift, and the thesis could no longer claim that the evaluated method is the one deployed.
@@ -153,6 +153,10 @@ The baselines get the same body text, but without structural boundaries. That is
   - *No-context*: the question only, without the paper title. Measures parametric knowledge and possible contamination.
   - *Oracle*: the union of the answering annotators' textual evidence, without a budget. `FLOAT SELECTED` and section-heading entries are removed, as in Level 1, and paragraphs are given in document order. A question with only figure/table evidence gets an empty context. This is the upper bound.
 - **Significance.** Paired bootstrap (1,000 resamples over questions) for key pairs, such as `SEC+H` vs `F` and `SEC` vs `P`, with 95% confidence intervals.
+  **Results** (task 11.2, `results/tables/significance_test.md`; key pairs `SEC+H` vs `F`, `SEC` vs `P`, `SEC+H` vs `SEC`, `SEC+H` vs `SEM`, on Level 1 dense at B in {500, 1000, 2000} and BM25 at B = 1000, and on Level 2 Answer F1; 52 comparisons, intervals not corrected for multiple comparisons):
+  - `SEC+H` beats `F` and `SEM` on every Level 1 setting (one exception: `F` Any-Hit@2000, CI touching 0) and on Answer F1 (+0.021 vs `F`, 95% CI [+0.004, +0.038]; +0.016 vs `SEM`).
+  - `SEC+H` vs `SEC` (heading context): significant on every Level 1 setting, not on Answer F1 (+0.009, CI [-0.004, +0.023]).
+  - `SEC` vs `P` (section merging): essentially no difference; only dense Recall@1000 (+0.010) and Answer F1 (+0.008, lower bound at 0) are just significant, and BM25 Any-Hit favours `P`.
 
 ### D8. Experiment matrix and protocol
 
@@ -172,7 +176,8 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
   - `summary.json`
 - Each Level 1 run uses one budget *B* and also reports top-k cuts (k in {1, 3, 5}) taken from the same ranking.
 - A run marked `tuning: true` is refused unless its split is validation. The Level 1 and Level 2 runners share this check.
-- `analyze.py` builds the thesis tables and plots from these files.
+- `experiments/analyze.py` builds the thesis tables and plots from these files only (task 11.1). It finds each run by the `name` of its frozen config in `experiments/configs/final/` and `rq4/` (latest completed run), lists the source run ids in every table and in `results/tables/analysis_sources.json`, and writes Markdown + JSON tables to `results/tables/` and PNG figures to `results/figures/`. Reruns are byte-identical (no timestamps, fixed bootstrap seed, PNG without software metadata).
+- `experiments/qualitative_examples.py` selects 3-5 examples by a fixed rule, not by hand (task 11.3): for each contrast *a* vs *b*, test questions where *a* beats *b* by at least 0.5 in both Recall@1000 and Answer F1, one per paper, including an `F`-over-`SEC+H` counter-example. Retrieved chunk texts are not stored in run records, so the papers are re-chunked with the frozen parameters and checked against the stored chunk ids and lengths.
 
 ### D9. PDF parsing for the app and for RQ4
 
@@ -188,6 +193,7 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
   - Everything from the `References` heading onward, including appendices, is dropped.
   - OCR is off; a PDF without extractable text is reported as an error (paper-parsing spec).
   - Parser output is cached by file hash under `cache/parsed/<parser>@<version>-items<format>/`; the adapter runs on the cached items.
+- **Known limitation (recorded, not fixed).** Docling can label author names and text lines inside figures as `section_header`. In 1911.09241 (app case 1, `docs/case-studies/`) the names *Kentaro Inui* and *Akiko Aizawa* become sections, so the rest of the introduction after the second author block is filed under *Akiko Aizawa*, and the lines of Figure 1 become headings. The front-matter rule only drops items above the first heading after the title, and these names are not body paragraphs, so the paper-parsing spec is met, but section labels and `SEC`/`SEC+H` boundaries and prefixes can be wrong there. The adapter is left unchanged so the frozen RQ4 runs stay valid. The thesis lists this as a parser limitation; RQ4 already measures its total effect on retrieval.
 - **Plain-text mode.** PyMuPDF text blocks in the PDF's own order, one unnamed section, an empty title, line-end hyphenation between lower-case letters joined. It stops at a block that is a references heading, so all RQ4 sources cover the same body text and differ only in structure (D3). This is the "no structure" condition of RQ4. Structure-aware strategies still run on it: with one unnamed section and an empty title, `SEC+H` merges consecutive text blocks up to the target with no prefix (block-aware merging without headings); RQ4 reports it alongside `F`.
 
 ### D10. RQ4 parser robustness (SHOULD, kept at the week-2 checkpoint on 2026-11-27, see `docs/decisions.md`)
@@ -211,11 +217,11 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 ```
 
 - **Sidebar:** strategy selector (for demonstrations and the thesis case studies), budget, and a toggle to show retrieved chunks.
-- **Validation:** functional tests of the core library plus 3-5 documented case demonstrations. No user study.
+- **Validation:** functional tests of the core library plus 5 documented case demonstrations in `docs/case-studies/` (upload and parse errors, a cited factual answer, a list answer, `Unanswerable`, and `SEC+H` vs `F` retrieved chunks). The screenshots are taken by `experiments/capture_case_studies.py`, which runs the app and drives the installed Microsoft Edge with Playwright. No user study.
 
 ### D12. Environment
 
-- Python 3.11 in a virtual environment. PyTorch with CUDA for embeddings. Dependencies are pinned in `pyproject.toml`.
+- Python 3.11 in a virtual environment. PyTorch with CUDA for embeddings. Dependencies are pinned in `pyproject.toml`, including `matplotlib` for the thesis plots; `playwright` (dev extra) is only used for the case-study screenshots.
 - Tests use `pytest` on small fixture documents: chunker invariants (no section crossing for `SEC`, provenance correctness, length caps), the coverage metric, and the budget packer.
 - Tests that load the bge model are marked `model` (`pytest -m model`). Tests that need the QASPER download are marked `data` (`pytest -m data`). Both are skipped by default.
 
@@ -233,12 +239,12 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 - [Verbose LLM answers deflate token F1, so scores would measure style rather than retrieval] → Strict output contract in the prompt (D6). Check answer lengths on validation, and report how often the model outputs Yes/No/Unanswerable.
 - [The LLM may already know QASPER papers] → The no-context baseline measures this. Conclusions rest on differences between chunkers under the same generator.
 - [Larger chunks look better under top-k] → The primary metric uses a fixed token budget (D4).
-- [The coverage threshold `tau` is arbitrary] → Sensitivity analysis at 0.3, 0.5, and 0.8.
+- [The coverage threshold `tau` is arbitrary] → Sensitivity analysis at 0.3, 0.5, and 0.8. Measured on test (dense, B = 1000): `SEC+H` / `SEC` / `P` lose at most 0.03 from tau = 0.3 to 0.8, while `F` falls from 0.799 to 0.537 and `SEM` from 0.762 to 0.535. Fixed and semantic chunks often cover only part of an evidence paragraph. At tau = 0.3 `F` ranks first at B = 1000 and 2000 (0.799 vs 0.793 for `SEC+H`), so the RQ1 claim is stated for tau >= 0.5 (`results/tables/threshold_sensitivity_test.md`).
 - [Some gold evidence entries are section headings, which `SEC`/`SEC+H` content never contains] → Removed from Level 1 evidence and counted (D5).
 - [`SEM` depends on hyperparameters and can look weak because of bad tuning] → Tune it on validation with the same effort as `SEC`. Done with 5 grid points: validation Recall@1000 rose from 0.557 (percentile 95) to 0.607 (percentile 70).
 - [The model abstains too often (`Unanswerable` although the evidence is in the context), which lowers F1 for every strategy] → The `No` rule in the prompt (D6, version 2). Check per-type F1 and the share of `Unanswerable` answers on the validation run before freezing the prompt.
 - [DeepSeek rate limits, outages, or model updates] → Resumable cached runs. Record the model name and run date in the config. Freeze the cache after the test runs. `deepseek-chat` is an alias: on 2026-11-27 it answered as `deepseek-flash`, so the model name returned by the API is stored with every response.
-- [The PDF parser loses structure: reading-order errors in two-column layouts, front matter, figure text] → Docling chosen for its paragraph and heading quality (D9). Position-based adapter rules handle the title, front matter, and author blocks moved by reading order, and RQ4 normalises recall by locatable evidence (D10).
+- [The PDF parser loses structure: reading-order errors in two-column layouts, front matter, figure text] → Docling chosen for its paragraph and heading quality (D9). Position-based adapter rules handle the title, front matter, and author blocks moved by reading order, and RQ4 normalises recall by locatable evidence (D10). Author names and figure text parsed as headings remain a recorded limitation (D9).
 - [In RQ4, arXiv PDF versions can differ from QASPER text] → Findable-evidence normalisation, with excluded counts reported (D10) (measured: 2.7% of evidence unlocatable for Docling, 5.2% for plain text).
 - [The four-week schedule may slip] → The week-2 checkpoint drops RQ4 first, then BM25. MUST items are protected.
 - [Within-paper retrieval does not show corpus-scale behaviour] → Stated as a limitation and listed as future work.

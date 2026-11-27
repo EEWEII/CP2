@@ -12,7 +12,7 @@ The plan (proposal, design, specs, tasks) lives in `openspec/changes/structure-a
 | `experiments/configs/` | YAML experiment configs |
 | `app/` | Streamlit application |
 | `tests/` | pytest suite |
-| `results/` | Per-run outputs (git-ignored, except `results/tables/`) |
+| `results/` | Per-run outputs (git-ignored, except `results/tables/` and `results/figures/`) |
 | `cache/` | Embedding and LLM caches (git-ignored) |
 
 ## Setup (Windows, Python 3.11, CUDA GPU)
