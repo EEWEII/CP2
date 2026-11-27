@@ -23,6 +23,10 @@ dependencies = [
     "python-dotenv==1.2.4",
     "streamlit==1.67.0",
     "pymupdf==2.2",
+    # PDF parsing (design D9). torchvision must come from the CUDA index, like torch
+    # (see README); the +cu130 local label satisfies the pin below.
+    "torchvision==0.29.1",
+    "docling==2.154.0",
     "tqdm==4.70.1",
 ]
 
@@ -37,9 +41,11 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Tests marked `data` need the QASPER download (`pytest -m data`); tests marked `model`
-# load the bge embedding model (`pytest -m model`).
-addopts = "-m 'not data and not model'"
+# load the bge embedding model (`pytest -m model`); tests marked `pdf` run the Docling
+# PDF parser (`pytest -m pdf`).
+addopts = "-m 'not data and not model and not pdf'"
 markers = [
     "data: needs the full QASPER dataset (downloaded from Hugging Face)",
     "model: loads the bge embedding model (slower; run with `pytest -m model`)",
+    "pdf: runs the Docling PDF parser (loads its layout models; run with `pytest -m pdf`)",
 ]

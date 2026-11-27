@@ -1,0 +1,270 @@
+{
+  "tau": 0.5,
+  "common_evidence_entries": 1020,
+  "rows": [
+    {
+      "source": "qasper",
+      "strategy": "F",
+      "run_id": "20261127-083940_rq4-test-qasper-F-dense-B1000_b239d16e",
+      "parser": null,
+      "papers": 100,
+      "questions": 338,
+      "evaluated": 302,
+      "excluded": {
+        "unanswerable": 21,
+        "no_evidence": 5,
+        "figure_table_only": 9,
+        "heading_only": 1,
+        "unlocatable": 0
+      },
+      "chunks": {
+        "total": 4220,
+        "mean_tokens": 126.60118483412322
+      },
+      "locatability": {
+        "questions_checked": 302,
+        "questions_with_unlocatable": 4,
+        "questions_excluded_unlocatable": 0,
+        "evidence_entries": 1084,
+        "unlocatable_entries": 23,
+        "unlocatable_rate": 0.021217712177121772,
+        "unique_evidence": 634,
+        "unique_unlocatable": 12,
+        "unique_unlocatable_rate": 0.01892744479495268
+      },
+      "metrics": {
+        "evidence_recall": 0.7242089771891098,
+        "any_hit": 0.7913907284768212,
+        "mrr": 0.4156220435193944
+      },
+      "common_evidence": {
+        "questions": 294,
+        "evidence_recall": 0.7174603174603177,
+        "any_hit": 0.782312925170068,
+        "mrr": 0.40754373177842557
+      }
+    },
+    {
+      "source": "qasper",
+      "strategy": "SEC+H",
+      "run_id": "20261127-083947_rq4-test-qasper-SEC+H-dense-B1000_f182f7be",
+      "parser": null,
+      "papers": 100,
+      "questions": 338,
+      "evaluated": 302,
+      "excluded": {
+        "unanswerable": 21,
+        "no_evidence": 5,
+        "figure_table_only": 9,
+        "heading_only": 1,
+        "unlocatable": 0
+      },
+      "chunks": {
+        "total": 4093,
+        "mean_tokens": 129.32738822379673
+      },
+      "locatability": {
+        "questions_checked": 302,
+        "questions_with_unlocatable": 4,
+        "questions_excluded_unlocatable": 0,
+        "evidence_entries": 1084,
+        "unlocatable_entries": 23,
+        "unlocatable_rate": 0.021217712177121772,
+        "unique_evidence": 634,
+        "unique_unlocatable": 12,
+        "unique_unlocatable_rate": 0.01892744479495268
+      },
+      "metrics": {
+        "evidence_recall": 0.7564976873751706,
+        "any_hit": 0.8278145695364238,
+        "mrr": 0.545412856091664
+      },
+      "common_evidence": {
+        "questions": 294,
+        "evidence_recall": 0.7511945254292192,
+        "any_hit": 0.8231292517006803,
+        "mrr": 0.5375782852823667
+      }
+    },
+    {
+      "source": "pdf-parser",
+      "strategy": "F",
+      "run_id": "20261127-083959_rq4-test-pdf-parser-F-dense-B1000_df9e77a4",
+      "parser": {
+        "parser": "docling",
+        "version": "2.154.0"
+      },
+      "papers": 100,
+      "questions": 338,
+      "evaluated": 301,
+      "excluded": {
+        "unanswerable": 21,
+        "no_evidence": 5,
+        "figure_table_only": 9,
+        "heading_only": 1,
+        "unlocatable": 1
+      },
+      "chunks": {
+        "total": 4281,
+        "mean_tokens": 126.56552207428172
+      },
+      "locatability": {
+        "questions_checked": 302,
+        "questions_with_unlocatable": 7,
+        "questions_excluded_unlocatable": 1,
+        "evidence_entries": 1084,
+        "unlocatable_entries": 29,
+        "unlocatable_rate": 0.026752767527675275,
+        "unique_evidence": 634,
+        "unique_unlocatable": 15,
+        "unique_unlocatable_rate": 0.02365930599369085
+      },
+      "metrics": {
+        "evidence_recall": 0.7148056262674203,
+        "any_hit": 0.7807308970099668,
+        "mrr": 0.3904524600537889
+      },
+      "common_evidence": {
+        "questions": 294,
+        "evidence_recall": 0.7148180051241275,
+        "any_hit": 0.7789115646258503,
+        "mrr": 0.38990929705215416
+      }
+    },
+    {
+      "source": "pdf-parser",
+      "strategy": "SEC+H",
+      "run_id": "20261127-084021_rq4-test-pdf-parser-SEC+H-dense-B1000_cd4be7b7",
+      "parser": {
+        "parser": "docling",
+        "version": "2.154.0"
+      },
+      "papers": 100,
+      "questions": 338,
+      "evaluated": 301,
+      "excluded": {
+        "unanswerable": 21,
+        "no_evidence": 5,
+        "figure_table_only": 9,
+        "heading_only": 1,
+        "unlocatable": 1
+      },
+      "chunks": {
+        "total": 4319,
+        "mean_tokens": 123.51146098633943
+      },
+      "locatability": {
+        "questions_checked": 302,
+        "questions_with_unlocatable": 7,
+        "questions_excluded_unlocatable": 1,
+        "evidence_entries": 1084,
+        "unlocatable_entries": 29,
+        "unlocatable_rate": 0.026752767527675275,
+        "unique_evidence": 634,
+        "unique_unlocatable": 15,
+        "unique_unlocatable_rate": 0.02365930599369085
+      },
+      "metrics": {
+        "evidence_recall": 0.7644918573490003,
+        "any_hit": 0.8205980066445183,
+        "mrr": 0.522732426303855
+      },
+      "common_evidence": {
+        "questions": 294,
+        "evidence_recall": 0.7581286627204995,
+        "any_hit": 0.8129251700680272,
+        "mrr": 0.5122192527804772
+      }
+    },
+    {
+      "source": "plaintext",
+      "strategy": "F",
+      "run_id": "20261127-084105_rq4-test-plaintext-F-dense-B1000_a69e0660",
+      "parser": {
+        "parser": "pymupdf",
+        "version": "2.2"
+      },
+      "papers": 100,
+      "questions": 338,
+      "evaluated": 294,
+      "excluded": {
+        "unanswerable": 21,
+        "no_evidence": 5,
+        "figure_table_only": 9,
+        "heading_only": 1,
+        "unlocatable": 8
+      },
+      "chunks": {
+        "total": 5497,
+        "mean_tokens": 126.87502273967618
+      },
+      "locatability": {
+        "questions_checked": 302,
+        "questions_with_unlocatable": 15,
+        "questions_excluded_unlocatable": 8,
+        "evidence_entries": 1084,
+        "unlocatable_entries": 56,
+        "unlocatable_rate": 0.05166051660516605,
+        "unique_evidence": 634,
+        "unique_unlocatable": 33,
+        "unique_unlocatable_rate": 0.052050473186119876
+      },
+      "metrics": {
+        "evidence_recall": 0.6407920310981536,
+        "any_hit": 0.7142857142857143,
+        "mrr": 0.31840379008746367
+      },
+      "common_evidence": {
+        "questions": 294,
+        "evidence_recall": 0.6412172011661809,
+        "any_hit": 0.7142857142857143,
+        "mrr": 0.31840379008746367
+      }
+    },
+    {
+      "source": "plaintext",
+      "strategy": "SEC+H",
+      "run_id": "20261127-084133_rq4-test-plaintext-SEC+H-dense-B1000_c98d4c5d",
+      "parser": {
+        "parser": "pymupdf",
+        "version": "2.2"
+      },
+      "papers": 100,
+      "questions": 338,
+      "evaluated": 294,
+      "excluded": {
+        "unanswerable": 21,
+        "no_evidence": 5,
+        "figure_table_only": 9,
+        "heading_only": 1,
+        "unlocatable": 8
+      },
+      "chunks": {
+        "total": 5899,
+        "mean_tokens": 118.21681640956095
+      },
+      "locatability": {
+        "questions_checked": 302,
+        "questions_with_unlocatable": 15,
+        "questions_excluded_unlocatable": 8,
+        "evidence_entries": 1084,
+        "unlocatable_entries": 56,
+        "unlocatable_rate": 0.05166051660516605,
+        "unique_evidence": 634,
+        "unique_unlocatable": 33,
+        "unique_unlocatable_rate": 0.052050473186119876
+      },
+      "metrics": {
+        "evidence_recall": 0.6954324586977649,
+        "any_hit": 0.7721088435374149,
+        "mrr": 0.4228216322604078
+      },
+      "common_evidence": {
+        "questions": 294,
+        "evidence_recall": 0.695574182053774,
+        "any_hit": 0.7721088435374149,
+        "mrr": 0.4228216322604078
+      }
+    }
+  ]
+}

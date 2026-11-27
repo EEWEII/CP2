@@ -1,0 +1,23 @@
+# RQ4 parser robustness (task 9.4, design D10). Chunking params are the frozen
+# final values (experiments/configs/final/); documents come from source=qasper
+# for the downloaded papers of the RQ4 subset (task 9.2). Evidence that cannot be
+# located in the evaluated document is left out of recall and counted (task 9.3).
+name: rq4-test-qasper-SEC+H-dense-B1000
+split: test
+tuning: false
+documents:
+  source: qasper
+subset:
+  manifest: results/tables/rq4_subset.json
+chunking:
+  strategy: SEC+H
+  params: {target: 128, max_tokens: 510}
+retrieval:
+  method: dense
+  budget: 1000
+  top_k: [1, 3, 5]
+evaluation:
+  tau: 0.5
+  thresholds: [0.3, 0.5, 0.8]
+  min_match: 3
+  locatable: true

@@ -164,6 +164,70 @@ def select_evidence(question: Question, doc: Document) -> QuestionEvidence:
     return QuestionEvidence(reason, (), removed_total)
 
 
+# --- locatable evidence (RQ4, design D10) -------------------------------------------
+
+UNLOCATABLE = "unlocatable"
+"""Exclusion reason when none of a question's evidence can be found in the document."""
+
+
+class EvidenceLocator:
+    """Whether gold evidence can be found anywhere in a (parsed) document.
+
+    An evidence entry is *locatable* when its coverage (D5, unchanged) against all
+    of the document's paragraphs together reaches ``tau``. Parsed PDFs can lack
+    text that QASPER has (a different arXiv version, text lost by the parser), and
+    such evidence cannot be retrieved by any chunker, so it is left out of recall.
+    """
+
+    def __init__(self, doc: Document, tau: float = DEFAULT_TAU,
+                 min_match: int = DEFAULT_MIN_MATCH) -> None:
+        self.tau = tau
+        self.min_match = min_match
+        self._contents = [normalise_tokens(p.text) for p in doc.paragraphs()]
+        self._memo: dict[str, float] = {}
+
+    def coverage(self, evidence: str) -> float:
+        if evidence not in self._memo:
+            tokens = normalise_tokens(evidence)
+            self._memo[evidence] = covered_fraction(
+                len(tokens), (matching_blocks(tokens, c, self.min_match) for c in self._contents)
+            )
+        return self._memo[evidence]
+
+    def is_locatable(self, evidence: str) -> bool:
+        return self.coverage(evidence) >= self.tau
+
+
+@dataclass(frozen=True, slots=True)
+class LocatedEvidence:
+    evidence: QuestionEvidence
+    """Evidence restricted to locatable entries; excluded as ``unlocatable`` if none is left."""
+    checked: int
+    """Evidence entries checked, over all usable annotators."""
+    unlocatable: tuple[str, ...]
+    """Entries (per annotator, in order) that could not be found in the document."""
+
+
+def restrict_to_locatable(selected: QuestionEvidence, locator: EvidenceLocator) -> LocatedEvidence:
+    """Keep only locatable evidence; annotators left without evidence drop out of the maximum."""
+    if selected.exclusion is not None:
+        return LocatedEvidence(selected, 0, ())
+    kept_annotators, unlocatable, checked = [], [], 0
+    for annotator in selected.annotators:
+        checked += len(annotator.evidence)
+        kept = tuple(e for e in annotator.evidence if locator.is_locatable(e))
+        unlocatable.extend(e for e in annotator.evidence if e not in kept)
+        if kept:
+            kept_annotators.append(
+                AnnotatorEvidence(annotator.annotation_id, kept, annotator.removed_headings)
+            )
+    if kept_annotators:
+        restricted = QuestionEvidence(None, tuple(kept_annotators), selected.removed_headings)
+    else:
+        restricted = QuestionEvidence(UNLOCATABLE, (), selected.removed_headings)
+    return LocatedEvidence(restricted, checked, tuple(unlocatable))
+
+
 # --- per-question scoring ---------------------------------------------------------
 
 

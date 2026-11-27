@@ -113,3 +113,29 @@ It also has two captions and four questions. The loader produces:
 | `q-yes-no` | yes_no, yes_no | `Yes`; `No` | 1 / 0; 0 / 1 |
 | `q-unanswerable` | unanswerable | `Unanswerable` | 0 / 0 |
 | `q-abstractive` | abstractive | `It reaches an F1 of 0.9.` | 0 / 1 (figure/table only) |
+
+## PDF to document (`src/sarag/parsing.py`)
+
+The application and RQ4 build documents from PDF files. Two modes give the same document model:
+
+| Mode | `source` | Parser | Structure |
+|---|---|---|---|
+| `structured` | `pdf-parser` | Docling 2.154.0, OCR off | Sections from detected headings, paragraphs, captions |
+| `plaintext` | `plaintext` | PyMuPDF text blocks | One unnamed section; every block is a paragraph, headings included as plain blocks; empty title |
+
+Adapter rules for `structured` mode (design D9, chosen in `docs/parser-spike.md`):
+
+| Docling item | Document |
+|---|---|
+| `title`, or the first `section_header` when it is not `Abstract` | `title`. If reading order puts the title block late, the highest page-1 header above `Abstract` is used; the PDF metadata title is the last fallback. |
+| `section_header` | Starts a new section; the heading text, with its numbering (`2.1 Encoder`), is the name. Nested headings stay flat. |
+| `text`, `paragraph`, `list_item` | A paragraph of the current section (whitespace normalised) |
+| `caption` | `captions` |
+| `page_header`, `page_footer`, `footnote`, `picture`, `table`, `formula` | Dropped |
+| Front matter: page-1 items above the first heading after the title | Dropped (author names, affiliations, e-mails), unless the item reads as prose (20+ words, mostly lower-case, no e-mail), which is kept. Prose before the first heading goes to an unnamed section. |
+| Later page-1 lines with an e-mail address (30 words or fewer), or repeating a dropped front-matter line | Dropped (second author blocks that two-column reading order moves into the introduction) |
+| `References` heading (or `Bibliography`, `Literature cited`) | Stops the document: references and appendices are dropped. Plain-text mode stops at a block with this text too. |
+
+Errors (`ParseError`, never a partial document): a file without a PDF header or that PyMuPDF cannot open (`... could not be parsed as a PDF`); a PDF without extractable text, such as a scan (`No text could be extracted ...`); a parse that leaves no body paragraph.
+
+Parser output is cached by the SHA-256 of the file under `cache/parsed/<parser>@<version>-items<format>/`, so a file is parsed once. Without an explicit id, the document id is `pdf-<first 12 hex digits of the hash>`.

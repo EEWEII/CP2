@@ -20,8 +20,9 @@ The plan (proposal, design, specs, tasks) lives in `openspec/changes/structure-a
 ```powershell
 uv venv --python 3.11 --seed .venv
 .venv\Scripts\activate
-# 1. PyTorch with CUDA first, so pip does not pull the CPU build from PyPI
-pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+# 1. PyTorch and torchvision with CUDA first, so pip does not pull the CPU builds from PyPI
+#    (torchvision is needed by the Docling PDF parser; the PyPI wheel is CPU-only)
+pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
 # 2. The project and its pinned dependencies
 pip install -e ".[dev]"
 # 3. Check GPU access
@@ -30,10 +31,15 @@ python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_
 
 Put the DeepSeek API key in a git-ignored `.env` file as `DEEPSEEK_API_KEY=...`, or set it as an environment variable.
 
+Docling (the PDF parser, `docling==2.154.0`) downloads its layout models on first use (about a minute); after that, loading them takes about 10 s per process.
+
 ## Tests
 
 ```powershell
-pytest
+pytest              # fast tests
+pytest -m data      # needs the QASPER download
+pytest -m model     # loads the bge embedding model
+pytest -m pdf       # runs the Docling PDF parser
 ```
 
 ## Third-party code
