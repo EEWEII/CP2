@@ -1,0 +1,11 @@
+# Frozen final config (task 8.1). `SEC+H` params: target=128, max_tokens=510
+# (same boundaries as `SEC` (design D3); results/tables/tuning_validation.md). Do not edit after test runs.
+# Level 2 test run, task 8.4. Prompt frozen at version 2 (D6).
+name: l2-test-SEC+H-dense-B1000
+split: test
+tuning: false
+chunking:
+  strategy: SEC+H
+  params: {target: 128, max_tokens: 510}
+retrieval: {method: dense, budget: 1000}
+generation: {mode: retrieval, prompt_version: 2, concurrency: 8}

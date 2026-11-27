@@ -58,11 +58,11 @@ Priority tags follow proposal.md: [MUST], [SHOULD], [COULD]. Week numbers follow
 
 ## 8. Experiments (week 2) [MUST, marked items SHOULD]
 
-- [ ] 8.1 Tune on validation with Level 1 Evidence Recall@1000: the `F` size/overlap grid, the `SEM` percentile grid, and the `SEC` target grid. Freeze the chosen values in `experiments/configs/final/`. Verify that a tuning summary table exists and that the final configs reference only the chosen values.
-- [ ] 8.2 Run the Level 1 test matrix: 5 strategies x dense x B in {500, 1000, 2000}, with top-k cuts in {1, 3, 5} reported from the same runs. Verify that 15 completed run directories exist with summaries.
-- [ ] 8.3 [SHOULD] Run the Level 1 test matrix with BM25. Verify that 15 more completed run directories exist.
-- [ ] 8.4 Run Level 2 on test: 5 strategies x dense x B = 1000, plus no-context and oracle. Verify that 7 completed run directories exist with overall and per-type F1.
-- [ ] 8.5 **Week-2 checkpoint.** Decide whether RQ4 stays in scope, and record the decision and its reason in `docs/decisions.md`. Verify that the document has the decision.
+- [x] 8.1 Tune on validation with Level 1 Evidence Recall@1000: the `F` size/overlap grid, the `SEM` percentile grid, and the `SEC` target grid. Freeze the chosen values in `experiments/configs/final/`. Verify that a tuning summary table exists and that the final configs reference only the chosen values.
+- [x] 8.2 Run the Level 1 test matrix: 5 strategies x dense x B in {500, 1000, 2000}, with top-k cuts in {1, 3, 5} reported from the same runs. Verify that 15 completed run directories exist with summaries.
+- [x] 8.3 [SHOULD] Run the Level 1 test matrix with BM25. Verify that 15 more completed run directories exist.
+- [x] 8.4 Run Level 2 on test: 5 strategies x dense x B = 1000, plus no-context and oracle. Verify that 7 completed run directories exist with overall and per-type F1.
+- [x] 8.5 **Week-2 checkpoint.** Decide whether RQ4 stays in scope, and record the decision and its reason in `docs/decisions.md`. Verify that the document has the decision.
 
 ## 9. Parser robustness, RQ4 (week 3) [SHOULD, only if kept at 8.5]
 

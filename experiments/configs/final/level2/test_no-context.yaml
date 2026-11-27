@@ -1,0 +1,6 @@
+# Frozen final config: Level 2 no-context reference point (task 8.4, design D7).
+# Prompt frozen at version 2 (D6). Do not edit after test runs.
+name: l2-test-no-context
+split: test
+tuning: false
+generation: {mode: no-context, prompt_version: 2, concurrency: 8}

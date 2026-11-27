@@ -1,0 +1,17 @@
+# Frozen final config (task 8.1). `P` params: max_tokens=510
+# (no tunable parameter; results/tables/tuning_validation.md). Do not edit after test runs.
+# Level 1 test matrix, task 8.2.
+name: l1-test-P-dense-B2000
+split: test
+tuning: false
+chunking:
+  strategy: P
+  params: {max_tokens: 510}
+retrieval:
+  method: dense
+  budget: 2000
+  top_k: [1, 3, 5]
+evaluation:
+  tau: 0.5
+  thresholds: [0.3, 0.5, 0.8]
+  min_match: 3

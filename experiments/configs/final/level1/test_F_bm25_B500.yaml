@@ -1,0 +1,17 @@
+# Frozen final config (task 8.1). `F` params: size=128, overlap=0
+# (tuned (14 grid points); results/tables/tuning_validation.md). Do not edit after test runs.
+# Level 1 test matrix, task 8.3.
+name: l1-test-F-bm25-B500
+split: test
+tuning: false
+chunking:
+  strategy: F
+  params: {size: 128, overlap: 0}
+retrieval:
+  method: bm25
+  budget: 500
+  top_k: [1, 3, 5]
+evaluation:
+  tau: 0.5
+  thresholds: [0.3, 0.5, 0.8]
+  min_match: 3

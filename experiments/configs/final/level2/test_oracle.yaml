@@ -1,0 +1,6 @@
+# Frozen final config: Level 2 oracle reference point (task 8.4, design D7).
+# Prompt frozen at version 2 (D6). Do not edit after test runs.
+name: l2-test-oracle
+split: test
+tuning: false
+generation: {mode: oracle, prompt_version: 2, concurrency: 8}
