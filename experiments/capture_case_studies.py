@@ -135,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
             browser = p.chromium.launch(channel="msedge", headless=True)
             page = browser.new_page(viewport={"width": WIDTH, "height": 900})
             page.goto(URL)
-            page.get_by_text("Research paper (PDF)").wait_for(timeout=120_000)
+            page.get_by_text("Research paper (PDF)", exact=True).wait_for(timeout=120_000)
             wait_idle(page)
 
             # Case 1: upload and parsing summary

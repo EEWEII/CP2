@@ -1,0 +1,1456 @@
+{
+  "task": "12.3",
+  "selection_rule": "the RQ4 subset papers (``results/tables/rq4_subset.json``) in sorted id order, without 1911.09241 (already used by the case demonstrations). From each paper, the first question in QASPER order whose annotators all answered it extractively, which has usable textual evidence (D5: headings and ``FLOAT SELECTED`` removed), and whose usable evidence is all locatable in the app's Docling parse of the PDF (D10), so that a match is possible at all. The first ``n`` papers with such a question give one question each.",
+  "pass_rule": "at least one cited chunk covers at least one gold evidence paragraph with coverage >= ``tau``.",
+  "app_settings": "defaults: Docling parsing, SEC+H (target 128), dense bge-base-en-v1.5, budget 1000, deepseek-chat prompt v2, temperature 0",
+  "tau": 0.5,
+  "min_match": 3,
+  "rq4_run": "20261127-084021_rq4-test-pdf-parser-SEC+H-dense-B1000_cd4be7b7",
+  "n": 10,
+  "passed": 5,
+  "pass_rate": 0.5,
+  "gold_retrieved": 5,
+  "mean_answer_f1": 0.547917203153932,
+  "screenshots": {
+    "fail": "docs/case-studies/images/e2e-fail.png",
+    "pass": "docs/case-studies/images/e2e-pass.png"
+  },
+  "questions": [
+    {
+      "paper_id": "1603.07252",
+      "pdf": "cache/pdfs/1603.07252.pdf",
+      "title": "Neural Summarization by Extracting Sentences and Words",
+      "question_id": "f2bcfdbebb418e7da165c19b8c7167719432ee48",
+      "question": "What domain of text are they working with?",
+      "gold_answers": [
+        "news articles",
+        "news",
+        "news articles",
+        "news"
+      ],
+      "gold_evidence": [
+        "We evaluate our models both automatically (in terms of Rouge) and by humans on two datasets: the benchmark DUC 2002 document summarization corpus and our own DailyMail news highlights corpus. Experimental results show that our summarizers achieve performance comparable to state-of-the-art systems employing hand-engineered features and sophisticated linguistic constraints.",
+        "One stumbling block to applying neural network models to extractive summarization is the lack of training data, i.e., documents with sentences (and words) labeled as summary-worthy. Inspired by previous work on summarization BIBREF7 , BIBREF13 and reading comprehension BIBREF9 we retrieve hundreds of thousands of news articles and corresponding highlights from the DailyMail website. Highlights usually appear as bullet points giving a brief overview of the information contained in the article (see Figure 1 for an example). Using a number of transformation and scoring algorithms, we are able to match highlights to document content and construct two large scale training datasets, one for sentence extraction and the other for word extraction. Previous approaches have used small scale training data in the range of a few hundred examples."
+      ],
+      "app_message": "smart_toy\n\nNews [4: 5 Experimental Setup]\n\nSEC+H, budget 1000 tokens, 7 chunks retrieved (cached answer)\n\nkeyboard_arrow_right\n\n[4] 5 Experimental Setup\n\nkeyboard_arrow_right\n\nAll 7 retrieved chunks (rank order)",
+      "shown_answer": "News [4: 5 Experimental Setup]",
+      "answer": "News",
+      "answer_f1": 1.0,
+      "citations": [
+        {
+          "label": "[4] 5 Experimental Setup",
+          "text": "Datasets We trained our sentence- and wordbased summarization models on the two datasets created from DailyMail news. Each dataset was split into approximately 90% for training, 5% for validation, and 5% for testing. We evaluated the models on the DUC-2002 single document summarization task. In total, there are 567 documents belonging to 59 different clusters of various news topics. Each document is associated with two versions of 100-word 7 manual summaries produced by human annotators. We also evaluated our models on 500 articles from the DailyMail test set (with the human authored highlights as goldstandard). We sampled article-highlight pairs so that the highlights include a minimum of 3 sentences. The average byte count for each document is 278. As there is no established evaluation standard for this task, we also report ROUGE evaluation on the entire DailyMail test set with varying limits. Please refer to the appendix for more information.",
+          "coverage_of_gold": [
+            0.0,
+            0.0234375
+          ]
+        }
+      ],
+      "retrieved": [
+        {
+          "number": 1,
+          "label": "Acknowledgments",
+          "score": 0.572,
+          "n_tokens": 52,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 2,
+          "label": "4.1 Document Reader",
+          "score": 0.564,
+          "n_tokens": 169,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 3,
+          "label": "5 Experimental Setup",
+          "score": 0.557,
+          "n_tokens": 228,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0234375
+          ]
+        },
+        {
+          "number": 4,
+          "label": "5 Experimental Setup",
+          "score": 0.553,
+          "n_tokens": 197,
+          "cited": true,
+          "coverage_of_gold": [
+            0.0,
+            0.0234375
+          ]
+        },
+        {
+          "number": 5,
+          "label": "3 Training Data for Summarization",
+          "score": 0.551,
+          "n_tokens": 210,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0234375
+          ]
+        },
+        {
+          "number": 6,
+          "label": "2 Problem Formulation",
+          "score": 0.55,
+          "n_tokens": 98,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 7,
+          "label": "5 Experimental Setup",
+          "score": 0.55,
+          "n_tokens": 46,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "best_cited_coverage": 0.0234375,
+      "retrieved_union_coverage": [
+        0.0,
+        0.0703125
+      ],
+      "gold_retrieved": false,
+      "passed": false,
+      "rq4_docling_level1": {
+        "exclusion": null,
+        "evidence_recall": 0.0,
+        "any_hit": 0.0,
+        "mrr": 0.0
+      },
+      "screenshot": "docs/case-studies/images/e2e-fail.png"
+    },
+    {
+      "paper_id": "1604.02201",
+      "pdf": "cache/pdfs/1604.02201.pdf",
+      "title": "Transfer Learning for Low-Resource Neural Machine Translation",
+      "question_id": "b210c3e48c15cdc8c47cf6f4b6eb1c29a1933654",
+      "question": "What high-resource language pair is the parent model trained on?",
+      "gold_answers": [
+        "French-English parent model",
+        "French-English"
+      ],
+      "gold_evidence": [
+        "We start by a brief description of our NMT model in Section \"NMT Background\" . Section \"Transfer Results\" gives some background on transfer learning and explains how we use it to improve machine translation performance. Our main experiments translating Hausa, Turkish, Uzbek and Urdu into English with the help of a French-English parent model are presented in Section \"Experiments\" . Section \"Analysis\" explores alternatives to our model to enhance understanding. We find that the choice of parent language pair affects performance, and provide an empirical upper bound on transfer performance using an artificial language. We experiment with English-only language models, copy models, and word-sorting models to show that what we transfer goes beyond monolingual information and using a translation model trained on bilingual corpora as a parent is essential. We show the effects of freezing, fine-tuning, and smarter initialization of different components of the attention-based NMT system during transfer. We compare the learning curves of transfer and no-transfer models showing that transfer solves an overfitting problem, not a search problem. We summarize our contributions in Section \"Conclusion\" .",
+        "The transfer learning approach we use is simple and effective. We first train an NMT model on a dataset where there is a large amount of bilingual data (e.g., French-English), which we call the parent model. Next, we initialize an NMT model with the already-trained parent model. This new model is then trained on a dataset with very little bilingual data (e.g., Uzbek-English), which we call the child model. This means that the low-data NMT model will not start with random weights, but with the weights from the parent model."
+      ],
+      "app_message": "smart_toy\n\nFrench-English [1: 5.6 Different Parent Models][4: 4 Experiments]\n\nSEC+H, budget 1000 tokens, 7 chunks retrieved\n\nkeyboard_arrow_right\n\n[1] 5.6 Different Parent Models\n\nkeyboard_arrow_right\n\n[4] 4 Experiments\n\nkeyboard_arrow_right\n\nAll 7 retrieved chunks (rank order)",
+      "shown_answer": "French-English [1: 5.6 Different Parent Models][4: 4 Experiments]",
+      "answer": "French-English",
+      "answer_f1": 1.0,
+      "citations": [
+        {
+          "label": "[1] 5.6 Different Parent Models",
+          "text": "In the above experiments, we use a parent model trained on a large French/English bilingual corpus. One might hypothesize that our gains come from exploiting the English half of the corpus as an additional language model resource. Therefore, we explore transfer learning for the child model with parent models that only use the English side of the bilingual corpus. Table 8 shows the results for these experiments where we train one parent model to copy English sentences (EnglishEnglish) and another parent model to un-permute scrambled English sentences (EngPerm-English). Additionally, we train a parent model that is just an RNN language model. These results show that our transfer learning is not simply importing an English language model, but making use of translation parameters learned from the parent's large bilingual text.",
+          "coverage_of_gold": [
+            0.016574585635359115,
+            0.09375
+          ]
+        },
+        {
+          "label": "[4] 4 Experiments",
+          "text": "For all of our experiments with low-resource languages we use French as the parent source language and for child source languages we use Hausa, Turkish, Uzbek, and Urdu. The target language is always English. Table 1 shows parallel training data set sizes for the child languages, where the language with the most data has only 1.8m English tokens. For comparison, our parent French-English model uses a training set with 300 million English tokens and achieves 26 BLEU on the development set. Table 1 also shows the SBMT system scores along with the NMT baselines that do not use transfer. There is a large gap between the SBMT and NMT systems without using our transfer method.",
+          "coverage_of_gold": [
+            0.027624309392265192,
+            0.041666666666666664
+          ]
+        }
+      ],
+      "retrieved": [
+        {
+          "number": 1,
+          "label": "5.6 Different Parent Models",
+          "score": 0.741,
+          "n_tokens": 163,
+          "cited": true,
+          "coverage_of_gold": [
+            0.016574585635359115,
+            0.09375
+          ]
+        },
+        {
+          "number": 2,
+          "label": "5.2 Effects of having Similar Parent Language",
+          "score": 0.729,
+          "n_tokens": 116,
+          "cited": false,
+          "coverage_of_gold": [
+            0.027624309392265192,
+            0.0
+          ]
+        },
+        {
+          "number": 3,
+          "label": "5.1 Different Parent Languages",
+          "score": 0.722,
+          "n_tokens": 68,
+          "cited": false,
+          "coverage_of_gold": [
+            0.016574585635359115,
+            0.0
+          ]
+        },
+        {
+          "number": 4,
+          "label": "4 Experiments",
+          "score": 0.713,
+          "n_tokens": 145,
+          "cited": true,
+          "coverage_of_gold": [
+            0.027624309392265192,
+            0.041666666666666664
+          ]
+        },
+        {
+          "number": 5,
+          "label": "1 Introduction",
+          "score": 0.703,
+          "n_tokens": 217,
+          "cited": false,
+          "coverage_of_gold": [
+            0.016574585635359115,
+            0.09375
+          ]
+        },
+        {
+          "number": 6,
+          "label": "5.2 Effects of having Similar Parent Language",
+          "score": 0.695,
+          "n_tokens": 163,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 7,
+          "label": "3 Transfer Learning",
+          "score": 0.695,
+          "n_tokens": 128,
+          "cited": false,
+          "coverage_of_gold": [
+            0.016574585635359115,
+            0.13541666666666666
+          ]
+        }
+      ],
+      "best_cited_coverage": 0.09375,
+      "retrieved_union_coverage": [
+        0.09944751381215469,
+        0.21875
+      ],
+      "gold_retrieved": false,
+      "passed": false,
+      "rq4_docling_level1": {
+        "exclusion": null,
+        "evidence_recall": 0.0,
+        "any_hit": 0.0,
+        "mrr": 0.0
+      }
+    },
+    {
+      "paper_id": "1605.05166",
+      "pdf": "cache/pdfs/1605.05166.pdf",
+      "title": "Digital Stylometry: Linking Profiles Across Social Networks",
+      "question_id": "f5513f9314b9d7b41518f98c6bc6d42b8555258d",
+      "question": "How is the gold standard defined?",
+      "gold_answers": [
+        "We used a third party social media site (i.e., Google Plus), one that was not used in our analysis to compile our ground truth, We discarded all users who did not link to an account for both Twitter and Facebook",
+        "We used a third party social media site (i.e., Google Plus)"
+      ],
+      "gold_evidence": [
+        "For the purposes of this paper, we focused on matching accounts between two of the largest social networks: Twitter and Facebook. In order to proceed with our study, we needed a sizeable (few thousand) number of English speaking users with accounts on both Twitter and Facebook. We also needed to know the precise matching between the Twitter and Facebook accounts for our ground truth.",
+        "To that end, we crawled publicly available, English-language, Google Plus accounts using the Google Plus API and scraped links to the users' other social media profiles. (Note that one of the reasons why we used Twitter and Facebook is that they were two of the most common sites linked to on Google Plus). We used a third party social media site (i.e., Google Plus), one that was not used in our analysis to compile our ground truth in order to limit selection bias in our data collection.",
+        "We discarded all users who did not link to an account for both Twitter and Facebook and those whose accounts on either of these sites were not public. We then used the APIs of Twitter and Facebook to collect posts made by the users on these sites. We only collected the linguistic content and the date and time at the which the posts were made. For technical and privacy reasons, we did not collect any information from the profile of the users, such as the location, screen name, or birthday."
+      ],
+      "app_message": "smart_toy\n\nUnanswerable\n\nSEC+H, budget 1000 tokens, 10 chunks retrieved\n\nThe retrieved text does not answer this question.\n\nkeyboard_arrow_right\n\nAll 10 retrieved chunks (rank order)",
+      "shown_answer": "Unanswerable",
+      "answer": "Unanswerable",
+      "answer_f1": 0.0,
+      "citations": [],
+      "retrieved": [
+        {
+          "number": 1,
+          "label": "1 Introduction",
+          "score": 0.476,
+          "n_tokens": 120,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 2,
+          "label": "4.1 Linguistic Models",
+          "score": 0.453,
+          "n_tokens": 108,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 3,
+          "label": "4.1 Linguistic Models",
+          "score": 0.452,
+          "n_tokens": 97,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 4,
+          "label": "4.1 Linguistic Models",
+          "score": 0.445,
+          "n_tokens": 117,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0625,
+            0.033707865168539325,
+            0.03333333333333333
+          ]
+        },
+        {
+          "number": 5,
+          "label": "4 Models",
+          "score": 0.444,
+          "n_tokens": 58,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 6,
+          "label": "4.1 Linguistic Models",
+          "score": 0.44,
+          "n_tokens": 140,
+          "cited": false,
+          "coverage_of_gold": [
+            0.046875,
+            0.033707865168539325,
+            0.0
+          ]
+        },
+        {
+          "number": 7,
+          "label": "4.1 Linguistic Models",
+          "score": 0.44,
+          "n_tokens": 103,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 8,
+          "label": "4.1 Linguistic Models",
+          "score": 0.436,
+          "n_tokens": 117,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 9,
+          "label": "4.1 Linguistic Models",
+          "score": 0.422,
+          "n_tokens": 79,
+          "cited": false,
+          "coverage_of_gold": [
+            0.046875,
+            0.033707865168539325,
+            0.0
+          ]
+        },
+        {
+          "number": 10,
+          "label": "4.3 Combined Models",
+          "score": 0.417,
+          "n_tokens": 61,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "best_cited_coverage": 0.0,
+      "retrieved_union_coverage": [
+        0.109375,
+        0.06741573033707865,
+        0.03333333333333333
+      ],
+      "gold_retrieved": false,
+      "passed": false,
+      "rq4_docling_level1": {
+        "exclusion": null,
+        "evidence_recall": 0.0,
+        "any_hit": 0.0,
+        "mrr": 0.0
+      }
+    },
+    {
+      "paper_id": "1606.07043",
+      "pdf": "cache/pdfs/1606.07043.pdf",
+      "title": "Toward Interpretable Topic Discovery via Anchored Correlation Explanation",
+      "question_id": "a67a2d9acad1787b636ca2681330f4c29a0b0254",
+      "question": "On which corpora do they evaluate on?",
+      "gold_answers": [
+        "20 Newsgroups, i2b2 2008 Obesity Challenge BIBREF22 data set",
+        "20 Newsgroups , i2b2 2008 Obesity Challenge",
+        "20 Newsgroups, i2b2 2008 Obesity Challenge BIBREF22 data set",
+        " i2b2 2008 Obesity Challenge BIBREF22, 20 Newsgroups"
+      ],
+      "gold_evidence": [
+        "To demonstrate the utility of Anchored CorEx, we run experiments on two document collections: 20 Newsgroups and the i2b2 2008 Obesity Challenge BIBREF22 data set. Both corpora provide ground truth labels for latent classes that may be thought of as topics."
+      ],
+      "app_message": "smart_toy\n\n20 Newsgroups and the i2b2 2008 Obesity Challenge [1: 4. Results and Discussion]\n\nSEC+H, budget 1000 tokens, 9 chunks retrieved\n\nkeyboard_arrow_right\n\n[1] 4. Results and Discussion\n\nkeyboard_arrow_right\n\nAll 9 retrieved chunks (rank order)",
+      "shown_answer": "20 Newsgroups and the i2b2 2008 Obesity Challenge [1: 4. Results and Discussion]",
+      "answer": "20 Newsgroups and the i2b2 2008 Obesity Challenge",
+      "answer_f1": 0.923076923076923,
+      "citations": [
+        {
+          "label": "[1] 4. Results and Discussion",
+          "text": "To demonstrate the utility of Anchored CorEx, we run experiments on two document collections: 20 Newsgroups and the i2b2 2008 Obesity Challenge (Uzuner, 2009) data set. Both corpora provide ground truth labels for latent classes that may be thought of as topics.",
+          "coverage_of_gold": [
+            0.975609756097561
+          ]
+        }
+      ],
+      "retrieved": [
+        {
+          "number": 1,
+          "label": "4. Results and Discussion",
+          "score": 0.573,
+          "n_tokens": 59,
+          "cited": true,
+          "coverage_of_gold": [
+            0.975609756097561
+          ]
+        },
+        {
+          "number": 2,
+          "label": "4.1. 20 Newsgroups",
+          "score": 0.545,
+          "n_tokens": 93,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0
+          ]
+        },
+        {
+          "number": 3,
+          "label": "1. Introduction",
+          "score": 0.538,
+          "n_tokens": 166,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0
+          ]
+        },
+        {
+          "number": 4,
+          "label": "1. Introduction",
+          "score": 0.535,
+          "n_tokens": 149,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0
+          ]
+        },
+        {
+          "number": 5,
+          "label": "4.2. i2b2 Obesity Challenge 2008",
+          "score": 0.531,
+          "n_tokens": 99,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0
+          ]
+        },
+        {
+          "number": 6,
+          "label": "4.3. Anchored CorEx for Discriminative Tasks",
+          "score": 0.529,
+          "n_tokens": 150,
+          "cited": false,
+          "coverage_of_gold": [
+            0.07317073170731707
+          ]
+        },
+        {
+          "number": 7,
+          "label": "4.3. Anchored CorEx for Discriminative Tasks",
+          "score": 0.527,
+          "n_tokens": 72,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0
+          ]
+        },
+        {
+          "number": 8,
+          "label": "Abstract",
+          "score": 0.525,
+          "n_tokens": 147,
+          "cited": false,
+          "coverage_of_gold": [
+            0.07317073170731707
+          ]
+        },
+        {
+          "number": 9,
+          "label": "4.3. Anchored CorEx for Discriminative Tasks",
+          "score": 0.522,
+          "n_tokens": 65,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0
+          ]
+        }
+      ],
+      "best_cited_coverage": 0.975609756097561,
+      "retrieved_union_coverage": [
+        0.975609756097561
+      ],
+      "gold_retrieved": true,
+      "passed": true,
+      "rq4_docling_level1": {
+        "exclusion": null,
+        "evidence_recall": 1.0,
+        "any_hit": 1.0,
+        "mrr": 1.0
+      },
+      "screenshot": "docs/case-studies/images/e2e-pass.png"
+    },
+    {
+      "paper_id": "1610.00479",
+      "pdf": "cache/pdfs/1610.00479.pdf",
+      "title": "Nonsymbolic Text Representation 0",
+      "question_id": "0dbb5309d2be97f6eda29d7ae220aa16cafbabb7",
+      "question": "On which datasets do they evaluate their models?",
+      "gold_answers": [
+        "3 gigabyte English Wikipedia corpus",
+        "entity dataset released by xie16entitydesc2"
+      ],
+      "gold_evidence": [
+        "We run experiments on INLINEFORM0 , a 3 gigabyte English Wikipedia corpus, and train word2vec skipgram (W2V, BIBREF1 ) and fastText skipgram (FTX, BIBREF2 ) models on INLINEFORM1 and its derivatives. We randomly generate a permutation INLINEFORM2 on the alphabet and learn a transduction INLINEFORM3 (details below). In Table TABREF8 (left), the columns “method”, INLINEFORM4 and INLINEFORM5 indicate the method used (W2V or FTX) and whether experiments in a row were run on INLINEFORM6 , INLINEFORM7 or INLINEFORM8 . The values of “whitespace” are: (i) ORIGINAL (whitespace as in the original), (ii) SUBSTITUTE (what INLINEFORM9 outputs as whitespace is used as whitespace, i.e., INLINEFORM10 becomes the new whitespace) and (iii) RANDOM (random segmentation with parameters INLINEFORM11 , INLINEFORM12 , INLINEFORM13 ). Before random segmentation, whitespace is replaced with “@” – this character occurs rarely in INLINEFORM14 , so that the effect of conflating two characters (original “@” and whitespace) can be neglected. The random segmenter then indicates boundaries by whitespace – unambiguously since it is applied to text that contains no whitespace.",
+        "Evaluation. We evaluate the three models on an entity typing task, similar to BIBREF14 , but based on an entity dataset released by xie16entitydesc2 in which each entity has been assigned one or more types from a set of 50 types. For example, the entity “Harrison Ford” has the types “actor”, “celebrity” and “award winner” among others. We extract mentions from FACC (http://lemurproject.org/clueweb12/FACC1) if an entity has a mention there or we use the Freebase name as the mention otherwise. This gives us a data set of 54,334, 6085 and 6747 mentions in train, dev and test, respectively. Each mention is annotated with the types that its entity has been assigned by xie16entitydesc2. The evaluation has a strong cross-domain aspect because of differences between FACC and Wikipedia, the training corpus for our representations. For example, of the 525 mentions in dev that have a length of at least 5 and do not contain lowercase characters, more than half have 0 or 1 occurrences in the Wikipedia corpus, including many like “JOHNNY CARSON” that are frequent in other case variants."
+      ],
+      "app_message": "smart_toy\n\nentity typing task based on an entity dataset released by Xie et al. (2016), with mentions extracted from FACC or the Freebase name [2: 3.3 Experiments]\n\nSEC+H, budget 1000 tokens, 8 chunks retrieved\n\nkeyboard_arrow_right\n\n[2] 3.3 Experiments\n\nkeyboard_arrow_right\n\nAll 8 retrieved chunks (rank order)",
+      "shown_answer": "entity typing task based on an entity dataset released by Xie et al. (2016), with mentions extracted from FACC or the Freebase name [2: 3.3 Experiments]",
+      "answer": "entity typing task based on an entity dataset released by Xie et al. (2016), with mentions extracted from FACC or the Freebase name",
+      "answer_f1": 0.3076923076923077,
+      "citations": [
+        {
+          "label": "[2] 3.3 Experiments",
+          "text": "Evaluation. We evaluate the three models on an entity typing task, similar to (Yaghoobzadeh and Sch¨utze, 2015), but based on an entity dataset released by Xie et al. (2016) in which each entity has been assigned one or more types from a set of 50 types. For example, the entity \"Harrison Ford\" has the types \"actor\", \"celebrity\" and \"award winner\" among others. We extract mentions from FACC (http://lemurproject. org/clueweb12/FACC1) if an entity has a mention there or we use the Freebase name as the mention otherwise. This gives us a data set of 54,334, 6085 and 6747 mentions in train, dev and test, respectively. Each mention is annotated with the types that its entity has been assigned by Xie et al. (2016). The evaluation has a strong cross-domain aspect because of differences between FACC and Wikipedia, the training corpus for our representations. For example, of the 525 mentions in dev that have a length of at least 5 and do not contain lowercase characters, more than half have 0 or 1 occurrences in the Wikipedia corpus, including many like \"JOHNNY CARSON\" that are frequent in other case variants.",
+          "coverage_of_gold": [
+            0.0,
+            0.9836956521739131
+          ]
+        }
+      ],
+      "retrieved": [
+        {
+          "number": 1,
+          "label": "1 Introduction",
+          "score": 0.553,
+          "n_tokens": 111,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 2,
+          "label": "3.3 Experiments",
+          "score": 0.551,
+          "n_tokens": 269,
+          "cited": true,
+          "coverage_of_gold": [
+            0.0,
+            0.9836956521739131
+          ]
+        },
+        {
+          "number": 3,
+          "label": "6 Related work 5",
+          "score": 0.548,
+          "n_tokens": 28,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 4,
+          "label": "6 Related work 5",
+          "score": 0.546,
+          "n_tokens": 120,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 5,
+          "label": "6.2 Bag-of-n-gram Models",
+          "score": 0.545,
+          "n_tokens": 100,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 6,
+          "label": "3.3 Experiments",
+          "score": 0.542,
+          "n_tokens": 149,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.016304347826086956
+          ]
+        },
+        {
+          "number": 7,
+          "label": "6.2 Bag-of-n-gram Models",
+          "score": 0.541,
+          "n_tokens": 30,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 8,
+          "label": "1 Introduction",
+          "score": 0.539,
+          "n_tokens": 193,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "best_cited_coverage": 0.9836956521739131,
+      "retrieved_union_coverage": [
+        0.0,
+        0.9836956521739131
+      ],
+      "gold_retrieved": true,
+      "passed": true,
+      "rq4_docling_level1": {
+        "exclusion": null,
+        "evidence_recall": 1.0,
+        "any_hit": 1.0,
+        "mrr": 0.5
+      }
+    },
+    {
+      "paper_id": "1610.09722",
+      "pdf": "cache/pdfs/1610.09722.pdf",
+      "title": "Represent, Aggregate, and Constrain: A Novel Architecture for Machine Reading from Noisy Sources",
+      "question_id": "742d5e182b57bfa5f589fde645717ed0ac3f49c2",
+      "question": "what metrics are used to evaluate the models?",
+      "gold_answers": [
+        "modified version of standard precision, recall, and F INLINEFORM0 , as proposed by reschke2014, mean reciprocal rank (MRR)",
+        "precision, recall, mean reciprocal rank, F INLINEFORM0"
+      ],
+      "gold_evidence": [
+        "We evaluate configurations of our proposed architecture across three measures. The first is a modified version of standard precision, recall, and F INLINEFORM0 , as proposed by reschke2014. It deviates from the standard protocol by (1) awarding full recall for any slot when a single predicted value is contained in the gold slot, (2) only penalizing slots for which there are findable gold values in the text, and (3) limiting candidate values to the set of entities proposed by the Stanford NER system and included in the data set release. Eight of the fifteen slots are used in evaluation. Similarly, the second evaluation measure we present is standard precision, recall, and F INLINEFORM1 , specifically for null values.",
+        "We also evaluate the models using mean reciprocal rank (MRR). When calculating the F INLINEFORM0 -based evaluation measure we decode the model by taking the single highest-scoring value for each slot. However, this does not necessarily reflect the quality of the overall value ranking produced by the model. For this reason we include MRR, defined as: DISPLAYFORM0"
+      ],
+      "app_message": "smart_toy\n\nmodified precision, recall, and F1; standard precision, recall, and F1 for null values; mean reciprocal rank (MRR) [1: 4.2 Evaluation][6: 4.2 Evaluation]\n\nSEC+H, budget 1000 tokens, 10 chunks retrieved\n\nkeyboard_arrow_right\n\n[1] 4.2 Evaluation\n\nkeyboard_arrow_right\n\n[6] 4.2 Evaluation\n\nkeyboard_arrow_right\n\nAll 10 retrieved chunks (rank order)",
+      "shown_answer": "modified precision, recall, and F1; standard precision, recall, and F1 for null values; mean reciprocal rank (MRR) [1: 4.2 Evaluation][6: 4.2 Evaluation]",
+      "answer": "modified precision, recall, and F1; standard precision, recall, and F1 for null values; mean reciprocal rank (MRR)",
+      "answer_f1": 0.5294117647058824,
+      "citations": [
+        {
+          "label": "[1] 4.2 Evaluation",
+          "text": "We also evaluate the models using mean reciprocal rank (MRR). When calculating the F1based evaluation measure we decode the model by taking the single highest-scoring value for each slot. However, this does not necessarily reflect the quality of the overall value ranking produced by the model. For this reason we include MRR, defined as:\n\nwhere ranki is the rank position of the first correct value for a given cluster and slot pair i, and |Q|, the number of such pairs, is |C| · |S|, the product of the total number of clusters with the total number of predicted slots.",
+          "coverage_of_gold": [
+            0.02586206896551724,
+            0.9310344827586207
+          ]
+        },
+        {
+          "label": "[6] 4.2 Evaluation",
+          "text": "We evaluate configurations of our proposed architecture across three measures. The first is a modified version of standard precision, recall, and F1, as proposed by Reschke et al. (2014). It deviates from the standard protocol by (1) awarding full recall for any slot when a single predicted value is contained in the gold slot, (2) only penalizing slots for which there are findable gold values in the text, and (3) limiting candidate values to the set of entities proposed by the Stanford NER system and included in the data set release. Eight of the fifteen slots are used in evaluation. Similarly, the second evaluation measure we present is standard precision, recall, and F1, specifically for null values.",
+          "coverage_of_gold": [
+            0.9568965517241379,
+            0.05172413793103448
+          ]
+        }
+      ],
+      "retrieved": [
+        {
+          "number": 1,
+          "label": "4.2 Evaluation",
+          "score": 0.601,
+          "n_tokens": 126,
+          "cited": true,
+          "coverage_of_gold": [
+            0.02586206896551724,
+            0.9310344827586207
+          ]
+        },
+        {
+          "number": 2,
+          "label": "4.5 Error Analysis",
+          "score": 0.559,
+          "n_tokens": 70,
+          "cited": false,
+          "coverage_of_gold": [
+            0.02586206896551724,
+            0.0
+          ]
+        },
+        {
+          "number": 3,
+          "label": "2 Model",
+          "score": 0.553,
+          "n_tokens": 98,
+          "cited": false,
+          "coverage_of_gold": [
+            0.034482758620689655,
+            0.05172413793103448
+          ]
+        },
+        {
+          "number": 4,
+          "label": "2.2 Aggregating Mention-level Scores",
+          "score": 0.55,
+          "n_tokens": 80,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 5,
+          "label": "4.1 Systems",
+          "score": 0.548,
+          "n_tokens": 87,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 6,
+          "label": "4.2 Evaluation",
+          "score": 0.546,
+          "n_tokens": 146,
+          "cited": true,
+          "coverage_of_gold": [
+            0.9568965517241379,
+            0.05172413793103448
+          ]
+        },
+        {
+          "number": 7,
+          "label": "4.5 Error Analysis",
+          "score": 0.545,
+          "n_tokens": 95,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 8,
+          "label": "2.2.1 Aggregation as a Model of Distant Supervision",
+          "score": 0.541,
+          "n_tokens": 115,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 9,
+          "label": "2.2.3 Known Unknowns",
+          "score": 0.541,
+          "n_tokens": 59,
+          "cited": false,
+          "coverage_of_gold": [
+            0.02586206896551724,
+            0.0
+          ]
+        },
+        {
+          "number": 10,
+          "label": "2.2.1 Aggregation as a Model of Distant Supervision",
+          "score": 0.538,
+          "n_tokens": 124,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "best_cited_coverage": 0.9568965517241379,
+      "retrieved_union_coverage": [
+        0.9568965517241379,
+        0.9310344827586207
+      ],
+      "gold_retrieved": true,
+      "passed": true,
+      "rq4_docling_level1": {
+        "exclusion": null,
+        "evidence_recall": 1.0,
+        "any_hit": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "paper_id": "1612.00866",
+      "pdf": "cache/pdfs/1612.00866.pdf",
+      "title": "Creating a Real-Time, Reproducible Event Dataset",
+      "question_id": "da10e3cefbbd7ec73eabc6c93d338239ce84709e",
+      "question": "What new advances are included in this dataset?",
+      "gold_answers": [
+        "PETRARCH, PETRARCH2, realtime event data, geolocation",
+        "PETRARCH , PETRARCH2 ,  scraping of news content from the web, geolocation of the coded events,  a comprehensive pipeline"
+      ],
+      "gold_evidence": [
+        "PETRARCH (Python Engine for Text Resolution And Related Coding Hierarchy) is the new generation of event-data coding software that is the successor to the TABARI software. As noted in the previous sections, the major advance of this next generation of event data coding is the incorporation of a “deep parse” that enables more advanced analysis of the syntactic structure of sentences. In PETRARCH's case, this deep parse is provided by the Stanford NLP group's CoreNLP software BIBREF14 . CoreNLP provides information regarding part-of-speech tags for individual words, noun and verb phrase chunking, and syntactic information regarding the relation of noun and verb phrases. Figure 1 provides an example of what information CoreNLP outputs, while Figure 2 provides an example of the input that PETRARCH accepts.",
+        "PETRARCH2 represents a further iteration upon the basic principles seen in PETRARCH, mainly a deep reliance on information from a syntactic parse tree. The exact operational details of PETRARCH2 are beyond the scope of this chapter, with a complete explanation of the algorithm available in BIBREF15 , it should suffice to say that this second version of PETRARCH makes extensive use of the actual structure of the parse tree to determine source-action-target event codings. In other words, PETRARCH still mainly focused on parsing noun and verb phrase chunks without fully integrating syntactic information. In PETRARCH2 the tree structure of sentences is inherent to the coding algorithm. Changing the algorithm to depend more heavily on the tree structure of the sentence allows for a clearer identification of actors and the assignment of role codes to the actors, and a more accurate identification of the who and whom portions of the who-did-what-to-whom equation. The second major change between PETRARCH and PETRARCH2 is the internal category coding logic within PETRARCH2. In short, PETRARCH2 allows for interactions of verbs to create a different category classification than either verb on its own would produce. For PETRARCH, such things would have to be defined explicitly within the dictionaries. In PETRARCH2, however, there is a coding scheme that allows verbs like “intend” and “aid” to interact in order to create a different coding than either verb on its own would create. Additionally, PETRARCH2 brought about a refactoring and speedup of the code base and a reformatting of the underlying verb dictionaries. This reformatting of the dictionaries also included a “cleaning up” of various verb patterns within the dictionaries. This was largely due to changes internal to the coding engine such as the tight coupling to the constituency parse tree and the verb interactions mentioned above. This change in the event coder software further demonstrates the modular and composable nature of the processing pipeline; the rest of the processing architecture is able to remain the same even with a relatively major shift in the event coding software.",
+        "There are several ways that the scraping of news content from the web can occur. A system can sit on top of an aggregator such as Google News, use a true spidering system that follows links from a seed list, or can pull from a designated list of trusted resources. Each system has its benefits and challenges. The use of an aggregator means that a project is subject to another layer of complexity that is out of the user's control; those making use of Google News have no say over how, and what, content is aggregated. Implementing a full-scale web spider to obtain news content is a labor and maintenance intensive process that calls for a dedicated team of software engineers. This type of undertaking is beyond the scope of the current event data projects. The final option is to use a list of predefined resources, in this case RSS feeds of news websites, and pull content from these resources. For the purposes of the realtime event data discussed herein, I have settled on the final option.",
+        "The final additional piece of information necessary for a modern event dataset is the geolocation of the coded events. The geolocation of event data is difficult from both a technological and ontological perspective. First, from an ontological standpoint, deciding which location to pick as the location for an event is often difficult. For example, a sentence such as “Speaking from the Rose Garden, President Obama denounced the Russian actions in Syria” provides several possible locations: the Rose Garden, Syria, and even, possibly, Russia. It is also possible for an event to have no location. This problem relates to the “aboutness” of an article. In the above example, the statement event of President Obama denouncing Russia should likely be coded as not having a location. The second difficulty is the technological issues at play when geolocating place mentions. First, geolocation must sit on top of named entity recognition, which is itself a fragile process. Once these location identities are identified, they must be resolved to their latitude and longitude coordinates. These lookups are difficult since any process must disambiguate between Paris, Texas and Paris, France or between Washington state and Washington D.C. Finally, event data coding currently works at the sentence level, which restricts how much information can be discerned when using the entirety of an article's text.",
+        "To make all the various pieces communicate, a comprehensive pipeline is necessary in order to successfully coordinate the various tasks. Specifically, there are three main pieces of software/technology that must communicate with each other: PETRARCH, Stanford's CoreNLP software, and the MongoDB instance. For the realtime data component, the web scraper must also fit into this system. The overall flow of this pipeline is demonstrated in the figure below."
+      ],
+      "app_message": "smart_toy\n\ndeep parsing based on relatively recent advances in open-source natural language processing software, combined with realtime acquisition of news content and aggressive strategies for acquiring historical material [1: 3 Event Data: The Next Generation]\n\nSEC+H, budget 1000 tokens, 8 chunks retrieved\n\nkeyboard_arrow_right\n\n[1] 3 Event Data: The Next Generation\n\nkeyboard_arrow_right\n\nAll 8 retrieved chunks (rank order)",
+      "shown_answer": "deep parsing based on relatively recent advances in open-source natural language processing software, combined with realtime acquisition of news content and aggressive strategies for acquiring historical material [1: 3 Event Data: The Next Generation]",
+      "answer": "deep parsing based on relatively recent advances in open-source natural language processing software, combined with realtime acquisition of news content and aggressive strategies for acquiring historical material",
+      "answer_f1": 0.14634146341463417,
+      "citations": [
+        {
+          "label": "[1] 3 Event Data: The Next Generation",
+          "text": "Taken together, these two aspects of event data generation, shallow parsing and content acquisition, form the basis for where the next generation of political event data can improve upon previous efforts. In short, a shift to deep parsing based on relatively recent advances in open-source natural language processing software, combined with realtime acquisition of news content and aggressive strategies for acquiring historical material, provide the motivation for the next generation of political event data. The following section provides greater detail regarding the implementation of these new features.",
+          "coverage_of_gold": [
+            0.046511627906976744,
+            0.0,
+            0.01675977653631285,
+            0.0136986301369863,
+            0.0
+          ]
+        }
+      ],
+      "retrieved": [
+        {
+          "number": 1,
+          "label": "3 Event Data: The Next Generation",
+          "score": 0.639,
+          "n_tokens": 101,
+          "cited": true,
+          "coverage_of_gold": [
+            0.046511627906976744,
+            0.0,
+            0.01675977653631285,
+            0.0136986301369863,
+            0.0
+          ]
+        },
+        {
+          "number": 2,
+          "label": "6.4.2 Data",
+          "score": 0.638,
+          "n_tokens": 64,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 3,
+          "label": "7 Conclusion",
+          "score": 0.628,
+          "n_tokens": 159,
+          "cited": false,
+          "coverage_of_gold": [
+            0.023255813953488372,
+            0.0,
+            0.0,
+            0.0136986301369863,
+            0.0
+          ]
+        },
+        {
+          "number": 4,
+          "label": "6 The Phoenix Dataset",
+          "score": 0.623,
+          "n_tokens": 147,
+          "cited": false,
+          "coverage_of_gold": [
+            0.023255813953488372,
+            0.014534883720930232,
+            0.0,
+            0.0136986301369863,
+            0.04285714285714286
+          ]
+        },
+        {
+          "number": 5,
+          "label": "1 Moving Event Data Forward",
+          "score": 0.622,
+          "n_tokens": 96,
+          "cited": false,
+          "coverage_of_gold": [
+            0.03875968992248062,
+            0.0,
+            0.0,
+            0.0273972602739726,
+            0.0
+          ]
+        },
+        {
+          "number": 6,
+          "label": "3 Event Data: The Next Generation",
+          "score": 0.62,
+          "n_tokens": 180,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.01744186046511628,
+            0.01675977653631285,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 7,
+          "label": "1 Moving Event Data Forward",
+          "score": 0.62,
+          "n_tokens": 162,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.00872093023255814,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 8,
+          "label": "4.3 Challenges and Obstacles",
+          "score": 0.62,
+          "n_tokens": 91,
+          "cited": false,
+          "coverage_of_gold": [
+            0.023255813953488372,
+            0.0,
+            0.0,
+            0.0136986301369863,
+            0.0
+          ]
+        }
+      ],
+      "best_cited_coverage": 0.046511627906976744,
+      "retrieved_union_coverage": [
+        0.07751937984496124,
+        0.040697674418604654,
+        0.0335195530726257,
+        0.0319634703196347,
+        0.04285714285714286
+      ],
+      "gold_retrieved": false,
+      "passed": false,
+      "rq4_docling_level1": {
+        "exclusion": null,
+        "evidence_recall": 0.0,
+        "any_hit": 0.0,
+        "mrr": 0.0
+      }
+    },
+    {
+      "paper_id": "1702.02367",
+      "pdf": "cache/pdfs/1702.02367.pdf",
+      "title": "Iterative Multi-document Neural Attention for Multiple Answer Prediction",
+      "question_id": "860257956b83099cccf1359e5d960289d7d50265",
+      "question": "Which neural network architecture do they use?",
+      "gold_answers": [
+        "bidirectional recurrent neural network encoder with Gated Recurrent Units (GRU), additional recurrent neural network with GRU units",
+        "Gated Recurrent Units"
+      ],
+      "gold_evidence": [
+        "The sequences of dense representations for INLINEFORM0 and INLINEFORM1 are encoded using a bidirectional recurrent neural network encoder with Gated Recurrent Units (GRU) as in BIBREF3 which represents each word INLINEFORM2 as the concatenation of a forward encoding INLINEFORM3 and a backward encoding INLINEFORM4 . From now on, we denote the contextual representation for the word INLINEFORM5 by INLINEFORM6 and the contextual representation for the word INLINEFORM7 in the document INLINEFORM8 by INLINEFORM9 . Differently from BIBREF3 , we build a unique representation for the whole set of documents INLINEFORM10 related to the query INLINEFORM11 by stacking each contextual representation INLINEFORM12 obtaining a matrix INLINEFORM13 , where INLINEFORM14 .",
+        "This phase uncovers a possible inference chain which models meaningful relationships between the query and the set of related documents. The inference chain is obtained by performing, for each inference step INLINEFORM0 , the attention mechanisms given by the query attentive read and the document attentive read keeping a state of the inference process given by an additional recurrent neural network with GRU units. In this way, the network is able to progressively refine the attention weights focusing on the most relevant tokens of the query and the documents which are exploited by the prediction neural network to select the correct answers among the candidate ones."
+      ],
+      "app_message": "smart_toy\n\nGRU [4: 3 Experimental evaluation]\n\nSEC+H, budget 1000 tokens, 7 chunks retrieved\n\nkeyboard_arrow_right\n\n[4] 3 Experimental evaluation\n\nkeyboard_arrow_right\n\nAll 7 retrieved chunks (rank order)",
+      "shown_answer": "GRU [4: 3 Experimental evaluation]",
+      "answer": "GRU",
+      "answer_f1": 0.1111111111111111,
+      "citations": [
+        {
+          "label": "[4] 3 Experimental evaluation",
+          "text": "The optimization method and tricks are adopted from [19]. The model is trained using ADAM [9] optimizer (learning rate=0.001) with a batch size of 128 for at most 100 epochs considering the best model until the HITS@k on the validation set decreases for 5 consecutive times. Dropout [20] is applied on rq and on rd with a rate of 0.2 and on the prediction neural network hidden layer with a rate of 0.5. L2 regularization is applied to the embedding matrix X with a coefficient equal to 0.0001. We clipped the gradients if their norm is greater than 5 to stabilize learning [14]. Embedding size d is fixed to 50. All GRU output sizes are fixed to 128. The number of inference steps T is set to 3. The size of the prediction neural network hidden layer u is fixed to 4096. Biases bih and bho are initialized to zero vectors. All weight matrices are initialized sampling from the normal distribution N (0, 0.05). The ReLU activation function in the prediction neural network has been experimentally chosen comparing different activation functions such as sigmoid and tanh and taking the one which leads to the best performance. The model is implemented in TensorFlow [1] and executed on an NVIDIA TITAN X GPU.",
+          "coverage_of_gold": [
+            0.0,
+            0.0380952380952381
+          ]
+        }
+      ],
+      "retrieved": [
+        {
+          "number": 1,
+          "label": "2.3 Prediction phase",
+          "score": 0.66,
+          "n_tokens": 113,
+          "cited": false,
+          "coverage_of_gold": [
+            0.038461538461538464,
+            0.06666666666666667
+          ]
+        },
+        {
+          "number": 2,
+          "label": "2.3 Prediction phase",
+          "score": 0.646,
+          "n_tokens": 95,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 3,
+          "label": "4 Related work",
+          "score": 0.641,
+          "n_tokens": 179,
+          "cited": false,
+          "coverage_of_gold": [
+            0.028846153846153848,
+            0.09523809523809523
+          ]
+        },
+        {
+          "number": 4,
+          "label": "3 Experimental evaluation",
+          "score": 0.631,
+          "n_tokens": 282,
+          "cited": true,
+          "coverage_of_gold": [
+            0.0,
+            0.0380952380952381
+          ]
+        },
+        {
+          "number": 5,
+          "label": "5 Conclusions and Future Work",
+          "score": 0.63,
+          "n_tokens": 164,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.05714285714285714
+          ]
+        },
+        {
+          "number": 6,
+          "label": "2.3 Prediction phase",
+          "score": 0.626,
+          "n_tokens": 54,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 7,
+          "label": "4 Related work",
+          "score": 0.613,
+          "n_tokens": 113,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.05714285714285714
+          ]
+        }
+      ],
+      "best_cited_coverage": 0.0380952380952381,
+      "retrieved_union_coverage": [
+        0.0673076923076923,
+        0.3142857142857143
+      ],
+      "gold_retrieved": false,
+      "passed": false,
+      "rq4_docling_level1": {
+        "exclusion": null,
+        "evidence_recall": 0.0,
+        "any_hit": 0.0,
+        "mrr": 0.0
+      }
+    },
+    {
+      "paper_id": "1705.01306",
+      "pdf": "cache/pdfs/1705.01306.pdf",
+      "title": "Amobee at SemEval-2017 Task 4: Deep Learning System for Sentiment Detection on Twitter",
+      "question_id": "2834a340116026d5995e537d474a47d6a74c3745",
+      "question": "What were the five labels to be predicted in sub-task C?",
+      "gold_answers": [
+        "very negative, negative, neutral, positive, very positive",
+        "very negative, negative, neutral, positive, very positive"
+      ],
+      "gold_evidence": [
+        "The goals of these tasks are to classify tweets sentiment regarding a given entity into five classes—very negative, negative, neutral, positive, very positive—(task C) and estimate sentiment distribution over five classes for each entity (task E). The measured metrics are macro-averaged MAE and earth-movers-distance (EMD), respectively."
+      ],
+      "app_message": "smart_toy\n\nvery negative, negative, neutral, positive, very positive [1: 4.4 Tasks C, E]\n\nSEC+H, budget 1000 tokens, 12 chunks retrieved\n\nkeyboard_arrow_right\n\n[1] 4.4 Tasks C, E\n\nkeyboard_arrow_right\n\nAll 12 retrieved chunks (rank order)",
+      "shown_answer": "very negative, negative, neutral, positive, very positive [1: 4.4 Tasks C, E]",
+      "answer": "very negative, negative, neutral, positive, very positive",
+      "answer_f1": 1.0,
+      "citations": [
+        {
+          "label": "[1] 4.4 Tasks C, E",
+          "text": "The goals of these tasks are to classify tweets sentiment regarding a given entity into five classes-very negative, negative, neutral, positive, very positive-(task C) and estimate sentiment distribution over five classes for each entity (task E). The measured metrics are macroaveraged MAE and earth-movers-distance (EMD), respectively.",
+          "coverage_of_gold": [
+            0.9607843137254902
+          ]
+        }
+      ],
+      "retrieved": [
+        {
+          "number": 1,
+          "label": "4.4 Tasks C, E",
+          "score": 0.653,
+          "n_tokens": 74,
+          "cited": true,
+          "coverage_of_gold": [
+            0.9607843137254902
+          ]
+        },
+        {
+          "number": 2,
+          "label": "5 Review and Conclusions",
+          "score": 0.648,
+          "n_tokens": 114,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0
+          ]
+        },
+        {
+          "number": 3,
+          "label": "4.4 Tasks C, E",
+          "score": 0.628,
+          "n_tokens": 63,
+          "cited": false,
+          "coverage_of_gold": [
+            0.058823529411764705
+          ]
+        },
+        {
+          "number": 4,
+          "label": "4.4 Tasks C, E",
+          "score": 0.618,
+          "n_tokens": 63,
+          "cited": false,
+          "coverage_of_gold": [
+            0.058823529411764705
+          ]
+        },
+        {
+          "number": 5,
+          "label": "4.1 General Workflow",
+          "score": 0.614,
+          "n_tokens": 94,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0
+          ]
+        },
+        {
+          "number": 6,
+          "label": "4.3 Tasks B, D",
+          "score": 0.612,
+          "n_tokens": 52,
+          "cited": false,
+          "coverage_of_gold": [
+            0.5490196078431373
+          ]
+        },
+        {
+          "number": 7,
+          "label": "2.4 Tweet Aggregation",
+          "score": 0.606,
+          "n_tokens": 57,
+          "cited": false,
+          "coverage_of_gold": [
+            0.058823529411764705
+          ]
+        },
+        {
+          "number": 8,
+          "label": "4.3 Tasks B, D",
+          "score": 0.606,
+          "n_tokens": 166,
+          "cited": false,
+          "coverage_of_gold": [
+            0.058823529411764705
+          ]
+        },
+        {
+          "number": 9,
+          "label": "4.2 Task A",
+          "score": 0.603,
+          "n_tokens": 89,
+          "cited": false,
+          "coverage_of_gold": [
+            0.13725490196078433
+          ]
+        },
+        {
+          "number": 10,
+          "label": "4.3 Tasks B, D",
+          "score": 0.6,
+          "n_tokens": 51,
+          "cited": false,
+          "coverage_of_gold": [
+            0.058823529411764705
+          ]
+        },
+        {
+          "number": 11,
+          "label": "1 Introduction",
+          "score": 0.598,
+          "n_tokens": 75,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0
+          ]
+        },
+        {
+          "number": 12,
+          "label": "2.5 Model Selection",
+          "score": 0.597,
+          "n_tokens": 102,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0
+          ]
+        }
+      ],
+      "best_cited_coverage": 0.9607843137254902,
+      "retrieved_union_coverage": [
+        1.0
+      ],
+      "gold_retrieved": true,
+      "passed": true,
+      "rq4_docling_level1": {
+        "exclusion": null,
+        "evidence_recall": 1.0,
+        "any_hit": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "paper_id": "1706.00188",
+      "pdf": "cache/pdfs/1706.00188.pdf",
+      "title": "Deep Learning for Hate Speech Detection in Tweets",
+      "question_id": "380e71848d4b0d1e983d504b1249119612f00bcb",
+      "question": "What deep learning methods do they look at?",
+      "gold_answers": [
+        "CNN, LSTM, FastText",
+        "FastText, Convolutional Neural Networks (CNNs), Long Short-Term Memory Networks (LSTMs)"
+      ],
+      "gold_evidence": [
+        "Proposed Methods: We investigate three neural network architectures for the task, described as follows. For each of the three methods, we initialize the word embeddings with either random embeddings or GloVe embeddings. (1) CNN: Inspired by Kim et. al BIBREF3 's work on using CNNs for sentiment classification, we leverage CNNs for hate speech detection. We use the same settings for the CNN as described in BIBREF3 . (2) LSTM: Unlike feed-forward neural networks, recurrent neural networks like LSTMs can use their internal memory to process arbitrary sequences of inputs. Hence, we use LSTMs to capture long range dependencies in tweets, which may play a role in hate speech detection. (3) FastText: FastText BIBREF4 represents a document by average of word vectors similar to the BoWV model, but allows update of word vectors through Back-propagation during training as opposed to the static word representation in the BoWV model, allowing the model to fine-tune the word representations according to the task.",
+        "In this paper, we experiment with multiple classifiers such as Logistic Regression, Random Forest, SVMs, Gradient Boosted Decision Trees (GBDTs) and Deep Neural Networks(DNNs). The feature spaces for these classifiers are in turn defined by task-specific embeddings learned using three deep learning architectures: FastText, Convolutional Neural Networks (CNNs), Long Short-Term Memory Networks (LSTMs). As baselines, we compare with feature spaces comprising of char n-grams BIBREF0 , TF-IDF vectors, and Bag of Words vectors (BoWV)."
+      ],
+      "app_message": "smart_toy\n\nFastText, CNNs, LSTMs [3: 1. INTRODUCTION][6: 1. INTRODUCTION]\n\nSEC+H, budget 1000 tokens, 9 chunks retrieved\n\nkeyboard_arrow_right\n\n[3] 1. INTRODUCTION\n\nkeyboard_arrow_right\n\n[6] 1. INTRODUCTION\n\nkeyboard_arrow_right\n\nAll 9 retrieved chunks (rank order)",
+      "shown_answer": "FastText, CNNs, LSTMs [3: 1. INTRODUCTION][6: 1. INTRODUCTION]",
+      "answer": "FastText, CNNs, LSTMs",
+      "answer_f1": 0.4615384615384615,
+      "citations": [
+        {
+          "label": "[3] 1. INTRODUCTION",
+          "text": "In this paper, we experiment with multiple classifiers such as Logistic Regression, Random Forest, SVMs, Gradient Boosted Decision Trees (GBDTs) and Deep Neural Networks(DNNs). The feature spaces for these classifiers are in turn defined by task-specific embeddings learned using three deep learning architectures: FastText, Convolutional Neural Networks (CNNs), Long Short-Term Memory Networks (LSTMs). As baselines, we compare with feature spaces comprising of char n-grams [6], TF-IDF vectors, and Bag of Words vectors (BoWV).",
+          "coverage_of_gold": [
+            0.0,
+            0.9871794871794872
+          ]
+        },
+        {
+          "label": "[6] 1. INTRODUCTION",
+          "text": "Main contributions of our paper are as follows: (1) We investigate the application of deep learning methods for the task of hate speech detection. (2) We explore various tweet semantic embeddings like char n-grams, word Term FrequencyInverse Document Frequency (TF-IDF) values, Bag of Words Vectors (BoWV) over Global Vectors for Word Representation (GloVe), and task-specific embeddings learned using FastText, CNNs and LSTMs. (3) Our methods beat stateof-the-art methods by a large margin (∼18 F1 points better).",
+          "coverage_of_gold": [
+            0.037037037037037035,
+            0.0641025641025641
+          ]
+        }
+      ],
+      "retrieved": [
+        {
+          "number": 1,
+          "label": "2. PROPOSED APPROACH",
+          "score": 0.65,
+          "n_tokens": 159,
+          "cited": false,
+          "coverage_of_gold": [
+            0.6666666666666666,
+            0.0
+          ]
+        },
+        {
+          "number": 2,
+          "label": "3.2 Results and Analysis",
+          "score": 0.633,
+          "n_tokens": 211,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 3,
+          "label": "1. INTRODUCTION",
+          "score": 0.628,
+          "n_tokens": 130,
+          "cited": true,
+          "coverage_of_gold": [
+            0.0,
+            0.9871794871794872
+          ]
+        },
+        {
+          "number": 4,
+          "label": "2. PROPOSED APPROACH",
+          "score": 0.628,
+          "n_tokens": 42,
+          "cited": false,
+          "coverage_of_gold": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "number": 5,
+          "label": "3.2 Results and Analysis",
+          "score": 0.627,
+          "n_tokens": 87,
+          "cited": false,
+          "coverage_of_gold": [
+            0.037037037037037035,
+            0.038461538461538464
+          ]
+        },
+        {
+          "number": 6,
+          "label": "1. INTRODUCTION",
+          "score": 0.625,
+          "n_tokens": 125,
+          "cited": true,
+          "coverage_of_gold": [
+            0.037037037037037035,
+            0.0641025641025641
+          ]
+        },
+        {
+          "number": 7,
+          "label": "4. CONCLUSIONS",
+          "score": 0.614,
+          "n_tokens": 76,
+          "cited": false,
+          "coverage_of_gold": [
+            0.06172839506172839,
+            0.10256410256410256
+          ]
+        },
+        {
+          "number": 8,
+          "label": "1. INTRODUCTION",
+          "score": 0.613,
+          "n_tokens": 93,
+          "cited": false,
+          "coverage_of_gold": [
+            0.037037037037037035,
+            0.038461538461538464
+          ]
+        },
+        {
+          "number": 9,
+          "label": "2. PROPOSED APPROACH",
+          "score": 0.612,
+          "n_tokens": 77,
+          "cited": false,
+          "coverage_of_gold": [
+            0.024691358024691357,
+            0.11538461538461539
+          ]
+        }
+      ],
+      "best_cited_coverage": 0.9871794871794872,
+      "retrieved_union_coverage": [
+        0.6851851851851852,
+        0.9871794871794872
+      ],
+      "gold_retrieved": true,
+      "passed": true,
+      "rq4_docling_level1": {
+        "exclusion": null,
+        "evidence_recall": 1.0,
+        "any_hit": 1.0,
+        "mrr": 1.0
+      }
+    }
+  ]
+}

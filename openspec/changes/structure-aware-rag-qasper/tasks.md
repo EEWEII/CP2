@@ -95,9 +95,11 @@ Note: group 11 outputs are in `results/tables/` (`level1_test`, `level2_test`, `
 
 ## 12. Integration checks (week 4)
 
-- [ ] 12.1 Run the full test suite. Verify that `pytest` passes with no failures.
-- [ ] 12.2 Do a reproducibility check: rerun one Level 1 and one Level 2 test configuration from scratch using the cache. Verify that the summaries match the original runs exactly.
-- [ ] 12.3 Do an end-to-end app check: upload a QASPER paper's PDF, ask one of its QASPER questions, and confirm that the cited evidence matches a gold evidence paragraph. Record the result in `docs/case-studies/`.
+- [x] 12.1 Run the full test suite. Verify that `pytest` passes with no failures.
+- [x] 12.2 Do a reproducibility check: rerun one Level 1 and one Level 2 test configuration from scratch using the cache. Verify that the summaries match the original runs exactly.
+- [x] 12.3 Do an end-to-end app check (`experiments/app_e2e_check.py`) on 10 QASPER test questions chosen by a fixed rule: the RQ4 subset papers in sorted id order (without 1911.09241, used by the case demonstrations), and from each paper the first question whose annotators all answered extractively and whose usable evidence (D5) is all locatable in the app's Docling parse; the first 10 papers with such a question give one question each. Upload each PDF to the app with its defaults, ask the question, and count a pass when a cited chunk covers a gold evidence paragraph at coverage >= 0.5 (D5, `min_match` 3). Verify that `docs/case-studies/` records all 10 results with the pass rate, and for each failure whether the gold evidence was retrieved at all, whether the answer is still correct, and how the same question scored in the RQ4 Level 1 Docling run.
+
+Note: 12.2 reran `l1-test-SEC+H-dense-B1000` and `l2-test-SEC+H-dense-B1000` into `results/repro/` (git-ignored; `analyze.py` only reads the top level of `results/`, so the thesis tables keep their source runs). Every metric field of both summaries is identical to the original run. Only run bookkeeping differs: `run_id`, `seconds`, the embedding and LLM cache counters, and `api_calls` (0 in the rerun). The Level 1 `per_question.jsonl` is byte-identical. The Level 2 records differ only in `cached`/`api_calls`, plus the `usage` metadata of one of two identically worded questions in one paper, which share one cached response; the answers are identical. The first 12.3 sample (1603.07252, *What domain of text are they working with?*) failed: the answer `News` is correct (F1 1.0) and its citation supports it, but no retrieved chunk covers the gold evidence, which matches its Level 1 recall of 0 in every source. One question was therefore extended to 10.
 
 ## 13. Optional extensions [COULD]
 

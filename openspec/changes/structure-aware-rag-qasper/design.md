@@ -177,6 +177,7 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 - Each Level 1 run uses one budget *B* and also reports top-k cuts (k in {1, 3, 5}) taken from the same ranking.
 - A run marked `tuning: true` is refused unless its split is validation. The Level 1 and Level 2 runners share this check.
 - `experiments/analyze.py` builds the thesis tables and plots from these files only (task 11.1). It finds each run by the `name` of its frozen config in `experiments/configs/final/` and `rq4/` (latest completed run), lists the source run ids in every table and in `results/tables/analysis_sources.json`, and writes Markdown + JSON tables to `results/tables/` and PNG figures to `results/figures/`. Reruns are byte-identical (no timestamps, fixed bootstrap seed, PNG without software metadata).
+- **Reproducibility check** (task 12.2). A frozen config rerun from scratch with the caches must reproduce every metric field of the original `summary.json` exactly. Run bookkeeping (`run_id`, `seconds`, cache counters, `api_calls`) is expected to differ and is not compared. Done for `SEC+H` dense B = 1000 at Level 1 and Level 2: all metrics are identical, and the Level 2 rerun made no API call.
 - `experiments/qualitative_examples.py` selects 3-5 examples by a fixed rule, not by hand (task 11.3): for each contrast *a* vs *b*, test questions where *a* beats *b* by at least 0.5 in both Recall@1000 and Answer F1, one per paper, including an `F`-over-`SEC+H` counter-example. Retrieved chunk texts are not stored in run records, so the papers are re-chunked with the frozen parameters and checked against the stored chunk ids and lengths.
 
 ### D9. PDF parsing for the app and for RQ4
@@ -218,6 +219,7 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 
 - **Sidebar:** strategy selector (for demonstrations and the thesis case studies), budget, and a toggle to show retrieved chunks.
 - **Validation:** functional tests of the core library plus 5 documented case demonstrations in `docs/case-studies/` (upload and parse errors, a cited factual answer, a list answer, `Unanswerable`, and `SEC+H` vs `F` retrieved chunks). The screenshots are taken by `experiments/capture_case_studies.py`, which runs the app and drives the installed Microsoft Edge with Playwright. No user study.
+- **Integration check** (task 12.3, `experiments/app_e2e_check.py`). The app is driven in the browser, as for the case demonstrations, on 10 test questions chosen by a fixed rule (tasks 12.3). It checks that a cited chunk covers a gold evidence paragraph (D5 coverage >= 0.5). A citation can support a correct answer without being the annotated evidence: in the first sample the app answered correctly from the experimental-setup section while the gold evidence was in the abstract and introduction. So the pass rate measures agreement with QASPER's evidence annotation, not answer support.
 
 ### D12. Environment
 
