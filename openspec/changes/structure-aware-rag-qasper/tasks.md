@@ -86,10 +86,10 @@ Note: group 9 results are in `results/tables/rq4_level1.md` (from `experiments/r
 
 ## 11. Analysis and thesis material (weeks 3-4) [MUST, marked items SHOULD]
 
-- [ ] 11.1 Implement `analyze.py` to build the result tables (Level 1, Level 2, per-type, threshold sensitivity, RQ4 if run) and plots from run directories only, listing the source run ids. Verify that rerunning reproduces identical tables.
-- [ ] 11.2 Run paired bootstrap tests for the key pairs (`SEC+H` vs `F`, `SEC` vs `P`, `SEC+H` vs `SEC`, `SEC+H` vs `SEM`) on the Level 1 and Level 2 metrics. Verify that a significance table with mean differences and 95% CIs exists.
-- [ ] 11.3 [SHOULD] Analyse the per-answer-type breakdown and select 3-5 qualitative examples where strategies differ. Verify that the examples are saved with question, retrieved chunks, and answers per strategy.
-- [ ] 11.4 Prepare 3-5 application case demonstrations (screenshots plus a short description each). Verify that they are stored under `docs/case-studies/`.
+- [x] 11.1 Implement `analyze.py` to build the result tables (Level 1, Level 2, per-type, threshold sensitivity, RQ4 if run) and plots from run directories only, listing the source run ids. Verify that rerunning reproduces identical tables.
+- [x] 11.2 Run paired bootstrap tests for the key pairs (`SEC+H` vs `F`, `SEC` vs `P`, `SEC+H` vs `SEC`, `SEC+H` vs `SEM`) on the Level 1 and Level 2 metrics. Verify that a significance table with mean differences and 95% CIs exists.
+- [x] 11.3 [SHOULD] Analyse the per-answer-type breakdown and select 3-5 qualitative examples where strategies differ. Verify that the examples are saved with question, retrieved chunks, and answers per strategy.
+- [x] 11.4 Prepare 3-5 application case demonstrations (screenshots plus a short description each). Verify that they are stored under `docs/case-studies/`.
 
 ## 12. Integration checks (week 4)
 

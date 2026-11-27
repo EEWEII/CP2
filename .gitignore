@@ -9,6 +9,7 @@ cache/*
 results/*
 !results/.gitkeep
 !results/tables/
+!results/figures/
 
 # Python
 __pycache__/

@@ -76,14 +76,8 @@ def common_metrics(records: list[dict], common: dict, tau: float) -> tuple[dict,
     return ({k: v / n for k, v in sums.items()} if n else {}), n
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("runs", nargs="*", type=Path)
-    parser.add_argument("--results-root", type=Path, default=Path("results"))
-    parser.add_argument("--out", type=Path, default=Path("results/tables/rq4_level1"))
-    args = parser.parse_args(argv)
-
-    run_dirs = args.runs or latest_runs(args.results_root)
+def build_report(run_dirs: list[Path]) -> tuple[dict, list[str]]:
+    """The RQ4 report (JSON-ready) and its Markdown lines, from saved run records only."""
     summaries, records = {}, {}
     for run_dir in run_dirs:
         summary = json.loads((run_dir / SUMMARY_FILENAME).read_text(encoding="utf-8"))
@@ -110,8 +104,6 @@ def main(argv: list[str] | None = None) -> int:
         })
     report = {"tau": tau, "common_evidence_entries": sum(len(v) for v in common.values()),
               "rows": rows}
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.with_suffix(".json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
     lines = [
         "# RQ4: parser robustness (Level 1, test subset, dense, B = 1000)",
@@ -147,6 +139,19 @@ def main(argv: list[str] | None = None) -> int:
                      f"| {c['evidence_recall']:.3f} | {c['any_hit']:.3f} | {c['mrr']:.3f} |")
     lines += ["", "Runs:", ""] + [f"- {r['source']} / `{r['strategy']}`: `{r['run_id']}`"
                                   for r in rows]
+    return report, lines
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("runs", nargs="*", type=Path)
+    parser.add_argument("--results-root", type=Path, default=Path("results"))
+    parser.add_argument("--out", type=Path, default=Path("results/tables/rq4_level1"))
+    args = parser.parse_args(argv)
+
+    report, lines = build_report(args.runs or latest_runs(args.results_root))
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.with_suffix(".json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     args.out.with_suffix(".md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     return 0

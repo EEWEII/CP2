@@ -28,11 +28,16 @@ dependencies = [
     "torchvision==0.29.1",
     "docling==2.154.0",
     "tqdm==4.70.1",
+    # Thesis plots (experiments/analyze.py).
+    "matplotlib==3.11.2",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest==9.2.0",
+    # Screenshots of the app for docs/case-studies (experiments/capture_case_studies.py);
+    # drives the installed Microsoft Edge, so no browser download is needed.
+    "playwright==1.65.2",
 ]
 
 [tool.setuptools.packages.find]
