@@ -33,6 +33,14 @@ Put the DeepSeek API key in a git-ignored `.env` file as `DEEPSEEK_API_KEY=...`,
 
 Docling (the PDF parser, `docling==2.154.0`) downloads its layout models on first use (about a minute); after that, loading them takes about 10 s per process.
 
+## Application
+
+```powershell
+streamlit run app/streamlit_app.py
+```
+
+See `docs/app.md` for key setup and usage.
+
 ## Tests
 
 ```powershell

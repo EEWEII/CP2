@@ -77,12 +77,12 @@ Note: group 9 results are in `results/tables/rq4_level1.md` (from `experiments/r
 
 ## 10. Streamlit application (week 3) [MUST]
 
-- [ ] 10.1 Ensure the PDF parsing adapter from 9.1 exists (implement it here if RQ4 was dropped). Verify with the same tests as 9.1.
-- [ ] 10.2 Build upload and processing: progress indicator; title and section count shown; a new upload replaces the paper and clears history; readable parse errors. Verify by manual check with a valid PDF, a second PDF, and an invalid file.
-- [ ] 10.3 Build question answering with citations labelled by section, expandable evidence, and session history. Verify by manual check on 3 questions about a sample paper.
-- [ ] 10.4 Add the sidebar controls: strategy selector (re-index on change), budget, show-retrieved-chunks toggle with scores; defaults set to the best evaluated configuration (`SEC+H`, target 128, B = 1000, as in `experiments/configs/final/`). Verify by manual check that switching to `F` changes the retrieved chunks.
-- [ ] 10.5 Handle a missing API key: show a message and disable the question input. Verify by starting the app without the key.
-- [ ] 10.6 Write `docs/app.md` with run instructions (`streamlit run app/streamlit_app.py`, key setup). Verify by following the instructions from a clean shell.
+- [x] 10.1 Ensure the PDF parsing adapter from 9.1 exists (implement it here if RQ4 was dropped). Verify with the same tests as 9.1.
+- [x] 10.2 Build upload and processing: progress indicator; title and section count shown; a new upload replaces the paper and clears history; readable parse errors. Verify by manual check with a valid PDF, a second PDF, and an invalid file.
+- [x] 10.3 Build question answering with citations labelled by section, expandable evidence, and session history. Verify by manual check on 3 questions about a sample paper.
+- [x] 10.4 Add the sidebar controls: strategy selector (re-index on change), budget, show-retrieved-chunks toggle with scores; defaults set to the best evaluated configuration (`SEC+H`, target 128, B = 1000, as in `experiments/configs/final/`). Verify by manual check that switching to `F` changes the retrieved chunks.
+- [x] 10.5 Handle a missing API key: show a message and disable the question input. Verify by starting the app without the key.
+- [x] 10.6 Write `docs/app.md` with run instructions (`streamlit run app/streamlit_app.py`, key setup). Verify by following the instructions from a clean shell.
 
 ## 11. Analysis and thesis material (weeks 3-4) [MUST, marked items SHOULD]
 
