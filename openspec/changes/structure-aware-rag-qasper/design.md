@@ -79,16 +79,18 @@ Chunk(id, doc_id, strategy, index, text, prefix, n_tokens, provenance: [(section
 
 ### D3. Chunking strategies
 
-All lengths use the tokenizer of the embedding model (`bge-base-en-v1.5`) and count content tokens, without special tokens. The model reads at most 512 input tokens, and `[CLS]`/`[SEP]` take 2 of them, so a chunk's embedded text holds at most **510** content tokens. "Cap" below means this limit. Default sizes below are tuned on the validation split only.
+All lengths use the tokenizer of the embedding model (`bge-base-en-v1.5`) and count content tokens, without special tokens. The model reads at most 512 input tokens, and `[CLS]`/`[SEP]` take 2 of them, so a chunk's embedded text holds at most **510** content tokens. "Cap" below means this limit. The table gives the library defaults, set before tuning; the tuned values used for every test run and for the app follow the table.
 
-| Id | Input view | Rule | Defaults |
+| Id | Input view | Rule | Library defaults |
 |---|---|---|---|
-| `F` | Linearised text: headings appear as plain lines, as in naive PDF-to-text | Sliding window over tokens. A window that starts or ends inside a word can re-tokenise 1-2 tokens longer (max 258 at size 256 on validation). The recounted length is used everywhere else. | 256 tokens, overlap 50 |
-| `SEM` | Same linearised text | Split into sentences, embed them with the same bge model, and break where the cosine distance between adjacent sentences is above the 95th percentile. Hard cap of 510 tokens. | Percentile 95, cap 510 |
+| `F` | Linearised text: headings appear as plain lines, as in naive PDF-to-text | Sliding window over tokens. A window that starts or ends inside a word can re-tokenise 1-2 tokens longer (max 258 at size 256 on validation). The recounted length is used everywhere else. At size 510 such a window can reach 511 tokens, which the chunker refuses, so tuning stops at size 500. | 256 tokens, overlap 50 |
+| `SEM` | Same linearised text | Split into sentences, embed them with the same bge model, and break where the cosine distance between adjacent sentences is above a configured percentile of the document's adjacent distances. Hard cap of 510 tokens. | Percentile 95, cap 510 |
 | `P` | Structured | One paragraph per chunk. Paragraphs over 510 tokens are split at sentence boundaries. | - |
 | `SEC` | Structured | Merge consecutive paragraphs *within one section* until reaching the target length. Never cross a section boundary. Never split a paragraph unless it is longer than the cap. In each section the cap is 510 minus the length of that section's `SEC+H` prefix, so `SEC` and `SEC+H` share boundaries and the `SEC+H` embedded text still fits. | Target 256, cap 510 |
 | `SEC+H` | Structured | `SEC`, with `embed_text = "{title} > {section_name}\n{text}"`. The prefix is also shown to the generator. Nested section names are written as `Title > Method > Encoder`. | Same as `SEC` |
 | `HIER` (COULD) | Structured | Retrieve on `P` chunks, then expand each hit to its `SEC` parent within the budget | - |
+
+**Tuned values** (task 8.1, frozen in `experiments/configs/final/`, source `results/tables/tuning_validation.md`): `F` size 128, overlap 0; `SEM` percentile 70; `SEC` and `SEC+H` target 128; caps stay at 510. The library defaults are left unchanged, so earlier validation runs stay reproducible. Test configs and the app name the tuned values explicitly.
 
 - **Linearised view** (`F`, `SEM`): each section heading is a line of its own, followed by its paragraphs, and blocks are joined by a blank line. A nested heading shows only its last `:::` part (`Encoder`), as a PDF would. The paper title is not included, consistent with the `SEC+H` prefix not counting as paper content.
 - **Sentences** are split by a rule-based splitter that handles abbreviations, initials, and decimals. A single sentence over the cap is cut into token windows.
@@ -138,7 +140,7 @@ The baselines get the same body text, but without structural boundaries. That is
   - Cite blocks as `[n]`. Citations are stripped before scoring.
 - **Clean answer.** Citation markers are removed and whitespace is trimmed. A bare yes/no/unanswerable answer with other casing or trailing punctuation (`No.`) becomes the exact form (`No`). The official F1 normalisation ignores this difference, so scores are unchanged.
 - **Prompt versions.** The prompt has a version number, recorded in every run config. In the 20-question smoke test (task 6.5), version 1 answered `Unanswerable` to 4 of 5 yes/no questions, including one whose evidence was in the context. Version 2 adds the `No` rule above: 3 of 5 correct, with answers of 4.35 words on average vs 10.24 for gold. The prompt is not tuned further on the smoke sample. Any further revision is decided on the Answer F1 of the 50-question validation run (task 7.3), and the prompt is frozen before the test runs. **Frozen at version 2** (2026-11-27), after that run (`results/tables/level2_prompt_check_validation.md`): Answer F1 0.524, with 32% `Unanswerable` answers. Of the 10 `Unanswerable` answers to questions that every annotator answered, 6 had no gold evidence in the retrieved context (a retrieval miss, not a prompt fault), 3 asked about something the paper does not mention (gold `No` or `None`), and 1 was a plain over-abstention. A version 3 rule ("not mentioned means `No`") was not adopted: it rests on 3 questions, and it would also turn retrieval misses into `No`. The chunkers are compared under the same prompt, so this choice does not favour any strategy.
-- **Cache.** Key is `sha256(model, messages, params)`. Requests and responses are stored in SQLite under `cache/`. Runs can resume after interruption and use limited concurrency.
+- **Cache.** Key is `sha256(model, messages, params)`. Requests and responses are stored in SQLite under `cache/`. Runs can resume after interruption and use limited concurrency. Runs share the cache, so a prompt identical to one from an earlier run reuses its response. On test, 616 `SEC` questions got exactly the same prompt as under `P` (at target 128 many `SEC` chunks are a single paragraph), and no-context reuses responses for repeated question wordings. A run can therefore make fewer API calls than it has questions. With temperature 0 the reused response is the one a new call is meant to give, so this favours no strategy.
 - **API key.** Read from the `DEEPSEEK_API_KEY` environment variable or a git-ignored `.env` file.
 
 ### D7. Answer evaluation
@@ -157,7 +159,10 @@ Level 1 (local, cheap):  {F, SEM, P, SEC, SEC+H} x {dense, BM25} x B in {500, 10
 Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-context  +  oracle
 ```
 
-- Tune on validation: `F` size/overlap, the `SEM` percentile, and the `SEC` target, each from a small grid using Level 1 Evidence Recall@1000.
+- Tune on validation: `F` size/overlap, the `SEM` percentile, and the `SEC` target, each from a small grid using Level 1 Evidence Recall@1000 (task 8.1, `experiments/configs/tuning/grid.yaml`).
+  - Grids: `F` size {64, 128, 256, 384, 500} x overlap {0, 50, 100}, skipping points with overlap >= size; `SEM` percentile {50, 70, 80, 90, 95}; `SEC` target {64, 128, 192, 256, 384, 510}. `SEC+H` takes the `SEC` target, because the two share boundaries. `P` has no tunable parameter.
+  - Selection: the highest Evidence Recall@1000 at tau = 0.5 with dense retrieval; a tie keeps the earlier grid point.
+  - The value 64 was added after the first pass had `F`'s best point at the small end of the grid. Every chosen point lies inside its grid (D3, tuned values).
 - Freeze the configs, then run on test once.
 - Every run writes:
   - `results/<run_id>/config.yaml`
@@ -180,7 +185,7 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
   - OCR is off; a PDF without extractable text is reported as an error (paper-parsing spec).
 - **Plain-text fallback.** PyMuPDF text with no structure, where only `F` and `SEM` apply. This is also the "no structure" condition in RQ4.
 
-### D10. RQ4 parser robustness (SHOULD, decided at the week-2 checkpoint)
+### D10. RQ4 parser robustness (SHOULD, kept at the week-2 checkpoint on 2026-11-27, see `docs/decisions.md`)
 
 - **Data.** A subset of 50-100 test papers. Download arXiv PDFs by QASPER id.
 - **Structure sources compared:** QASPER full text (reference), the chosen parser, and plain text.
@@ -191,7 +196,7 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 ### D11. Streamlit application
 
 ```
-[Upload PDF] -> parse (D9, cached by file hash) -> chunk with winning strategy (default SEC+H)
+[Upload PDF] -> parse (D9, cached by file hash) -> chunk with winning strategy (default SEC+H, target 128)
             -> embed (bge, GPU) -> question box -> retrieve (B = 1000) -> DeepSeek answer
             -> answer with [n] citations -> expandable panels: section name + source paragraph text
 ```
@@ -210,8 +215,8 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 | Week | Work |
 |---|---|
 | 1 | QASPER loader + document model, the 5 chunkers + tests, dense retrieval, the coverage metric, first Level 1 numbers on validation, parser spike (Docling chosen) |
-| 2 | Tuning on validation, the DeepSeek generator + cache, the Answer F1 evaluator, Level 2 runs, BM25. **Checkpoint:** if the Level 1 and Level 2 test results are done, RQ4 stays in scope; otherwise it moves to future work. Start writing the methods and experimental-setup chapters. |
-| 3 | Streamlit app, RQ4 (if kept), significance tests, analysis tables and plots |
+| 2 | Tuning on validation, the DeepSeek generator + cache, the Answer F1 evaluator, Level 2 runs, BM25. **Checkpoint:** if the Level 1 and Level 2 test results are done, RQ4 stays in scope; otherwise it moves to future work. Both were done, and RQ4 was kept (2026-11-27). Start writing the methods and experimental-setup chapters. |
+| 3 | Streamlit app, RQ4, significance tests, analysis tables and plots |
 | 4 | Thesis writing, case demonstrations, buffer |
 
 ## Risks / Trade-offs
@@ -221,7 +226,7 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 - [Larger chunks look better under top-k] → The primary metric uses a fixed token budget (D4).
 - [The coverage threshold `tau` is arbitrary] → Sensitivity analysis at 0.3, 0.5, and 0.8.
 - [Some gold evidence entries are section headings, which `SEC`/`SEC+H` content never contains] → Removed from Level 1 evidence and counted (D5).
-- [`SEM` depends on hyperparameters and can look weak because of bad tuning] → Tune it on validation with the same effort as `SEC`.
+- [`SEM` depends on hyperparameters and can look weak because of bad tuning] → Tune it on validation with the same effort as `SEC`. Done with 5 grid points: validation Recall@1000 rose from 0.557 (percentile 95) to 0.607 (percentile 70).
 - [The model abstains too often (`Unanswerable` although the evidence is in the context), which lowers F1 for every strategy] → The `No` rule in the prompt (D6, version 2). Check per-type F1 and the share of `Unanswerable` answers on the validation run before freezing the prompt.
 - [DeepSeek rate limits, outages, or model updates] → Resumable cached runs. Record the model name and run date in the config. Freeze the cache after the test runs. `deepseek-chat` is an alias: on 2026-11-27 it answered as `deepseek-flash`, so the model name returned by the API is stored with every response.
 - [The PDF parser loses structure: reading-order errors in two-column layouts, front matter, figure text] → Docling chosen for its paragraph and heading quality (D9). Adapter rules handle the title and front matter, and RQ4 normalises recall by locatable evidence (D10).
@@ -231,5 +236,5 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 
 ## Open Questions
 
-- Final default values for the `SEC` target size, the `F` window, and the `SEM` percentile. These come out of validation tuning and do not change the design.
+- Resolved: the final values for the `SEC` target size, the `F` window, and the `SEM` percentile come from validation tuning (D3, tuned values).
 - The exact DeepSeek model version available at run time. It is recorded in run configs.

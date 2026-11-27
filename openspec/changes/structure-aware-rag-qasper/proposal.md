@@ -11,7 +11,7 @@ QASPER suits this well. It has 1,585 NLP papers with section and paragraph struc
 - **RQ1**: With the same retrieval token budget, does structure-aware chunking recall more gold evidence than structure-agnostic chunking?
 - **RQ2**: Do retrieval gains carry over to end-to-end Answer F1? Do they hold across answer types (extractive, abstractive, yes/no, unanswerable)?
 - **RQ3**: Which structural signals matter most: paragraph boundaries, section boundaries, or section-heading context?
-- **RQ4** (conditional): How much of the advantage remains when structure comes from a real PDF parser instead of QASPER's curated full text?
+- **RQ4** (kept at the week-2 checkpoint): How much of the advantage remains when structure comes from a real PDF parser instead of QASPER's curated full text?
 
 ## What Changes
 
@@ -38,7 +38,7 @@ The project starts from an empty repository. Everything below is new.
 | Priority | Scope |
 |---|---|
 | MUST | Core library, 5 chunkers, dense retrieval, DeepSeek generation, Level 1 + Level 2 experiments with no-context/oracle, Streamlit app with citations |
-| SHOULD | BM25 comparison, per-answer-type analysis, RQ4 parser robustness on a 50-100 paper test subset (retrieval level only). RQ4 is decided at the end-of-week-2 checkpoint. |
+| SHOULD | BM25 comparison, per-answer-type analysis, RQ4 parser robustness on a 50-100 paper test subset (retrieval level only). RQ4 was kept at the end-of-week-2 checkpoint (`docs/decisions.md`). |
 | COULD | Hierarchical small-to-big chunking (`HIER`), LLM-as-judge for abstractive answers |
 | FUTURE WORK | Multi-paper knowledge base, figure/table-aware chunking, hybrid retrieval |
 

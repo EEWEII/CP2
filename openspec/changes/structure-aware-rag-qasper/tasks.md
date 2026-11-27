@@ -64,21 +64,21 @@ Priority tags follow proposal.md: [MUST], [SHOULD], [COULD]. Week numbers follow
 - [x] 8.4 Run Level 2 on test: 5 strategies x dense x B = 1000, plus no-context and oracle. Verify that 7 completed run directories exist with overall and per-type F1.
 - [x] 8.5 **Week-2 checkpoint.** Decide whether RQ4 stays in scope, and record the decision and its reason in `docs/decisions.md`. Verify that the document has the decision.
 
-## 9. Parser robustness, RQ4 (week 3) [SHOULD, only if kept at 8.5]
+## 9. Parser robustness, RQ4 (week 3) [SHOULD, kept at 8.5]
 
 - [ ] 9.1 Implement the PDF parsing adapter for Docling (the parser chosen in 5.5) into the document model, following the D9 adapter rules: references excluded, front matter dropped, errors for non-PDF and no-text files, cache by content hash. Add `docling` to `pyproject.toml` and the CUDA `torchvision` to the README setup. Also implement the plain-text fallback. Verify with tests on 2 sample PDFs, on an invalid file, and on a PDF whose author and affiliation lines must not appear as body paragraphs.
 - [ ] 9.2 Download arXiv PDFs for a 50-100 paper test subset and record any download failures. Verify with a manifest listing the downloaded and failed ids.
 - [ ] 9.3 Implement the locatable-evidence check and recall normalised by locatable evidence, with unlocatable counts. Verify with a test where evidence missing from the parsed text is excluded and counted.
 - [ ] 9.4 Run Level 1 for {QASPER, parser, plain text} x {`F`, `SEC+H`} on the subset. Verify that 6 completed run directories exist and that unlocatable-evidence rates are reported.
 
-Note: if RQ4 is dropped at 8.5, task 9.1 is still required for the application and moves into group 10.
+Note: RQ4 was kept at 8.5, so task 9.1 is done in group 9; task 10.1 only checks that the adapter exists.
 
 ## 10. Streamlit application (week 3) [MUST]
 
 - [ ] 10.1 Ensure the PDF parsing adapter from 9.1 exists (implement it here if RQ4 was dropped). Verify with the same tests as 9.1.
 - [ ] 10.2 Build upload and processing: progress indicator; title and section count shown; a new upload replaces the paper and clears history; readable parse errors. Verify by manual check with a valid PDF, a second PDF, and an invalid file.
 - [ ] 10.3 Build question answering with citations labelled by section, expandable evidence, and session history. Verify by manual check on 3 questions about a sample paper.
-- [ ] 10.4 Add the sidebar controls: strategy selector (re-index on change), budget, show-retrieved-chunks toggle with scores; defaults set to the best evaluated configuration. Verify by manual check that switching to `F` changes the retrieved chunks.
+- [ ] 10.4 Add the sidebar controls: strategy selector (re-index on change), budget, show-retrieved-chunks toggle with scores; defaults set to the best evaluated configuration (`SEC+H`, target 128, B = 1000, as in `experiments/configs/final/`). Verify by manual check that switching to `F` changes the retrieved chunks.
 - [ ] 10.5 Handle a missing API key: show a message and disable the question input. Verify by starting the app without the key.
 - [ ] 10.6 Write `docs/app.md` with run instructions (`streamlit run app/streamlit_app.py`, key setup). Verify by following the instructions from a clean shell.
 
