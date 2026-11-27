@@ -118,6 +118,10 @@ The system SHALL evaluate retrieval on documents built from parsed PDFs or plain
 - **WHEN** a gold evidence paragraph cannot be located in a paper's parsed document at the coverage threshold
 - **THEN** that paragraph is excluded from the recall denominator and counted as unlocatable
 
+#### Scenario: Question without locatable evidence
+- **WHEN** none of a question's usable evidence can be located in the parsed document
+- **THEN** the question is excluded from retrieval metrics, counted under its own exclusion reason, and the run reports its unlocatable-evidence rate
+
 ### Requirement: Result tables and plots
 The system SHALL generate the thesis tables and figures only from saved run records, so every reported number can be traced to a run directory.
 

@@ -72,7 +72,7 @@ Chunk(id, doc_id, strategy, index, text, prefix, n_tokens, provenance: [(section
 `embed_text = prefix + "\n" + text`, or just `text` when there is no prefix.
 
 - The abstract becomes section 0, named `Abstract`.
-- `source` is `pdf-parser` for parser output (Docling, chosen in the D9 spike). The parser and its version are recorded in the run config, not in the label.
+- `source` is `pdf-parser` for parser output (Docling, chosen in the D9 spike). The parser and its version are recorded in the run config, not in the label. Parsed documents in RQ4 get the id `<paper id>@<source>` (for example `1503.00841@pdf-parser`), so their chunk ids and embedding-cache entries stay apart from the QASPER document's.
 - `embed_text` can differ from `text`. For example, `SEC+H` adds a heading prefix that is embedded but not counted as paper content.
 - Joining the provenance span texts with a blank line (`\n\n`) gives `text` exactly. A span with `paragraph_index = -1` points into the section heading (`Section.name`), because `F` and `SEM` chunks contain heading lines.
 - Provenance lets the app show exact source locations and lets evaluation trace chunks back to paragraphs.
@@ -127,6 +127,8 @@ The baselines get the same body text, but without structural boundaries. That is
 
 *Why remove heading evidence:* `F` and `SEM` see headings as plain lines in the linearised text, but `SEC` and `SEC+H` content contains no headings, and the `SEC+H` prefix is not counted. Keeping heading evidence would favour the structure-agnostic baselines by construction. It touches 45 validation and 87 test questions.
 
+*Known edge cases (recorded, not fixed).* Heading detection strips a trailing colon from the evidence entry but not from section names, so heading entries whose section name itself ends in `:` are kept as evidence (9 entries, all in test paper 2004.02214). Evidence fragments shorter than `min_match` tokens (such as `BIBREF33`) can never reach `tau`. Together these are 18 unique entries in 10 of the 1,309 evaluated test questions (under 1%). They count as misses in the frozen Level 1 test runs, equally for every strategy. The code is left unchanged so those runs stay valid; the thesis lists this as a limitation. In RQ4 they are the unlocatable evidence of the QASPER source (D10).
+
 *Why alignment rather than paragraph ids:* `F` and `SEM` chunks cross paragraph boundaries, and RQ4 parsed text has different paragraph boundaries. Text alignment gives one metric that works for every strategy and every source of structure.
 
 ### D6. Answer generation
@@ -179,11 +181,14 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
   - GROBID was faster (1.6 vs about 5.5 s per paper) and finds titles natively.
 - **Chosen parser: Docling** (`docling==2.154.0`). It needs no Docker server for the app, and it installs next to the pinned stack without conflicts. `torchvision` must come from the CUDA index (`0.29.1+cu130`); the PyPI wheel is CPU-only. The cost is a large dependency tree, a one-time model load per process (about 11 s), and slower parsing.
 - **Adapter rules** (Docling to the D2 model, `source = "pdf-parser"`):
-  - `section_header` items start sections; `text`, `paragraph` and `list_item` items become paragraphs; `caption` items become captions; page headers and footers are dropped.
-  - When there is no `title` item, the first `section_header` before `Abstract` is the title. Only the short front-matter lines under it (author names, affiliations, e-mails) are dropped. Body text that reading-order errors place before `Abstract` is kept.
+  - `section_header` items start sections; `text`, `paragraph` and `list_item` items become paragraphs; `caption` items become captions; page headers, page footers, footnotes, pictures, tables and formulas are dropped.
+  - **Title**, in this order: the `title` item; the first `section_header` in reading order when it is not `Abstract`; the highest page-1 header above the `Abstract` heading (Docling moved the title block of a generated two-column PDF to the end of the reading order); the PDF metadata title; the first dropped front-matter line (1803.05160, whose title Docling labels as plain text).
+  - **Front matter** is the part of page 1 above the first heading after the title, located by item position (reading order alone fails when the title block is moved). Items there are dropped unless they read as prose (at least 20 words, mostly lower-case, no e-mail address); prose is kept, so an abstract without a heading and body text placed early by reading-order errors survive. Without positions, everything before the first heading counts as front matter.
+  - Later page-1 lines with an e-mail address (up to 30 words), or lines that repeat a dropped front-matter line, are dropped. Two-column reading order puts second author blocks inside the introduction (1503.00841, 1904.01548).
   - Everything from the `References` heading onward, including appendices, is dropped.
   - OCR is off; a PDF without extractable text is reported as an error (paper-parsing spec).
-- **Plain-text fallback.** PyMuPDF text with no structure, where only `F` and `SEM` apply. This is also the "no structure" condition in RQ4.
+  - Parser output is cached by file hash under `cache/parsed/<parser>@<version>-items<format>/`; the adapter runs on the cached items.
+- **Plain-text mode.** PyMuPDF text blocks in the PDF's own order, one unnamed section, an empty title, line-end hyphenation between lower-case letters joined. It stops at a block that is a references heading, so all RQ4 sources cover the same body text and differ only in structure (D3). This is the "no structure" condition of RQ4. Structure-aware strategies still run on it: with one unnamed section and an empty title, `SEC+H` merges consecutive text blocks up to the target with no prefix (block-aware merging without headings); RQ4 reports it alongside `F`.
 
 ### D10. RQ4 parser robustness (SHOULD, kept at the week-2 checkpoint on 2026-11-27, see `docs/decisions.md`)
 
@@ -192,6 +197,10 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 - **Strategies:** `F` and `SEC+H`, measured with Level 1 metrics only.
 - **Evidence matching.** Gold evidence is matched to parsed text with the D5 metric unchanged. Before scoring, check whether each gold evidence paragraph can be found anywhere in the parsed document (`cov >= tau` against the whole document). Questions whose evidence cannot be found are reported, and recall is normalised by findable evidence.
 - QASPER's full text comes from S2ORC, which was itself produced by PDF parsing. The thesis therefore calls it "curated parsed structure", not ground truth.
+- **Implementation and results** (task group 9, 2026-11-27):
+  - **Subset.** 100 test papers spread evenly over the sorted ids (`results/tables/rq4_subset.json`), the latest arXiv version of each; all 100 downloaded and parsed in both modes without errors.
+  - **Locatability** uses the run's `tau` and `min_match` against all paragraphs of the evaluated document, and is fixed for the run, so threshold sensitivity recomputes recall over the same evidence. Questions with no locatable evidence are excluded as `unlocatable` and counted.
+  - **Results** (dense, B = 1000, `results/tables/rq4_level1.md`): Recall@1000 `F` / `SEC+H` is 0.724 / 0.756 on QASPER text, 0.715 / 0.764 on Docling output, and 0.641 / 0.695 on plain text. Unlocatable evidence is 2.1%, 2.7% and 5.2% of entries. On the 1,020 evidence entries locatable in all three sources (294 questions), the ordering is the same. `SEC+H` keeps its advantage with parser structure, and both strategies lose about 6-8 points without structure.
 
 ### D11. Streamlit application
 
@@ -229,8 +238,8 @@ Level 2 (DeepSeek):      {F, SEM, P, SEC, SEC+H} x dense x B = 1000  +  no-conte
 - [`SEM` depends on hyperparameters and can look weak because of bad tuning] → Tune it on validation with the same effort as `SEC`. Done with 5 grid points: validation Recall@1000 rose from 0.557 (percentile 95) to 0.607 (percentile 70).
 - [The model abstains too often (`Unanswerable` although the evidence is in the context), which lowers F1 for every strategy] → The `No` rule in the prompt (D6, version 2). Check per-type F1 and the share of `Unanswerable` answers on the validation run before freezing the prompt.
 - [DeepSeek rate limits, outages, or model updates] → Resumable cached runs. Record the model name and run date in the config. Freeze the cache after the test runs. `deepseek-chat` is an alias: on 2026-11-27 it answered as `deepseek-flash`, so the model name returned by the API is stored with every response.
-- [The PDF parser loses structure: reading-order errors in two-column layouts, front matter, figure text] → Docling chosen for its paragraph and heading quality (D9). Adapter rules handle the title and front matter, and RQ4 normalises recall by locatable evidence (D10).
-- [In RQ4, arXiv PDF versions can differ from QASPER text] → Findable-evidence normalisation, with excluded counts reported (D10).
+- [The PDF parser loses structure: reading-order errors in two-column layouts, front matter, figure text] → Docling chosen for its paragraph and heading quality (D9). Position-based adapter rules handle the title, front matter, and author blocks moved by reading order, and RQ4 normalises recall by locatable evidence (D10).
+- [In RQ4, arXiv PDF versions can differ from QASPER text] → Findable-evidence normalisation, with excluded counts reported (D10) (measured: 2.7% of evidence unlocatable for Docling, 5.2% for plain text).
 - [The four-week schedule may slip] → The week-2 checkpoint drops RQ4 first, then BM25. MUST items are protected.
 - [Within-paper retrieval does not show corpus-scale behaviour] → Stated as a limitation and listed as future work.
 

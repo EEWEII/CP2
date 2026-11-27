@@ -43,12 +43,20 @@ The system SHALL parse a research-paper PDF into a structured document with sour
 - **WHEN** a parsed PDF has author names, affiliations, and e-mail addresses under its title
 - **THEN** the document's title is the paper title, and those lines do not appear as body paragraphs
 
+#### Scenario: Author block moved into the body by reading order
+- **WHEN** a parser's reading order places a second author's affiliation and e-mail lines inside the introduction on the first page
+- **THEN** those lines do not appear as body paragraphs
+
 ### Requirement: Plain-text fallback
-The system SHALL be able to extract a PDF as plain text into a document with source `plaintext`, containing a single section with no structural headings. This serves as the no-structure condition.
+The system SHALL be able to extract a PDF as plain text into a document with source `plaintext`, containing a single section with no structural headings. This serves as the no-structure condition. Content from a references heading onward SHALL be excluded, as in structured parsing.
 
 #### Scenario: Plain-text extraction
 - **WHEN** a PDF is extracted in plain-text mode
 - **THEN** the document contains exactly one section and its paragraphs hold the extracted text in reading order
+
+#### Scenario: Plain-text extraction stops at the references
+- **WHEN** a PDF with a "References" heading is extracted in plain-text mode
+- **THEN** neither the heading nor any text after it appears in the document
 
 ### Requirement: Parsing failures are reported
 The system SHALL report a clear error, and SHALL NOT return a partial document, when a file is not a readable PDF or yields no body text.

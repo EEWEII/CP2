@@ -73,6 +73,8 @@ Priority tags follow proposal.md: [MUST], [SHOULD], [COULD]. Week numbers follow
 
 Note: RQ4 was kept at 8.5, so task 9.1 is done in group 9; task 10.1 only checks that the adapter exists.
 
+Note: group 9 results are in `results/tables/rq4_level1.md` (from `experiments/rq4_table.py`); 11.1 includes that table. The D5 edge cases (heading names ending in `:` and evidence shorter than `min_match`) are recorded as a thesis limitation, not fixed (design D5).
+
 ## 10. Streamlit application (week 3) [MUST]
 
 - [ ] 10.1 Ensure the PDF parsing adapter from 9.1 exists (implement it here if RQ4 was dropped). Verify with the same tests as 9.1.
