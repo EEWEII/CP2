@@ -39,8 +39,8 @@ The project starts from an empty repository. Everything below is new.
 |---|---|
 | MUST | Core library, 5 chunkers, dense retrieval, DeepSeek generation, Level 1 + Level 2 experiments with no-context/oracle, Streamlit app with citations |
 | SHOULD | BM25 comparison, per-answer-type analysis, RQ4 parser robustness on a 50-100 paper test subset (retrieval level only). RQ4 was kept at the end-of-week-2 checkpoint (`docs/decisions.md`). |
-| COULD | Hierarchical small-to-big chunking (`HIER`), LLM-as-judge for abstractive answers |
-| FUTURE WORK | Multi-paper knowledge base, figure/table-aware chunking, hybrid retrieval |
+| COULD | None left: hierarchical small-to-big chunking (`HIER`) and LLM-as-judge for abstractive answers were moved to future work on 2026-11-30 (tasks, group 13). |
+| FUTURE WORK | Multi-paper knowledge base, figure/table-aware chunking, hybrid retrieval, `HIER`, LLM-as-judge for abstractive answers |
 
 ### Out of scope
 

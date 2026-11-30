@@ -88,7 +88,7 @@ All lengths use the tokenizer of the embedding model (`bge-base-en-v1.5`) and co
 | `P` | Structured | One paragraph per chunk. Paragraphs over 510 tokens are split at sentence boundaries. | - |
 | `SEC` | Structured | Merge consecutive paragraphs *within one section* until reaching the target length. Never cross a section boundary. Never split a paragraph unless it is longer than the cap. In each section the cap is 510 minus the length of that section's `SEC+H` prefix, so `SEC` and `SEC+H` share boundaries and the `SEC+H` embedded text still fits. | Target 256, cap 510 |
 | `SEC+H` | Structured | `SEC`, with `embed_text = "{title} > {section_name}\n{text}"`. The prefix is also shown to the generator. Nested section names are written as `Title > Method > Encoder`. | Same as `SEC` |
-| `HIER` (COULD) | Structured | Retrieve on `P` chunks, then expand each hit to its `SEC` parent within the budget | - |
+| `HIER` (future work) | Structured | Retrieve on `P` chunks, then expand each hit to its `SEC` parent within the budget. Not implemented: moved to future work on 2026-11-30, because `SEC` and `P` barely differ on test (D7). | - |
 
 **Tuned values** (task 8.1, frozen in `experiments/configs/final/`, source `results/tables/tuning_validation.md`): `F` size 128, overlap 0; `SEM` percentile 70; `SEC` and `SEC+H` target 128; caps stay at 510. The library defaults are left unchanged, so earlier validation runs stay reproducible. Test configs and the app name the tuned values explicitly.
 
@@ -157,6 +157,7 @@ The baselines get the same body text, but without structural boundaries. That is
   - `SEC+H` beats `F` and `SEM` on every Level 1 setting (one exception: `F` Any-Hit@2000, CI touching 0) and on Answer F1 (+0.021 vs `F`, 95% CI [+0.004, +0.038]; +0.016 vs `SEM`).
   - `SEC+H` vs `SEC` (heading context): significant on every Level 1 setting, not on Answer F1 (+0.009, CI [-0.004, +0.023]).
   - `SEC` vs `P` (section merging): essentially no difference; only dense Recall@1000 (+0.010) and Answer F1 (+0.008, lower bound at 0) are just significant, and BM25 Any-Hit favours `P`.
+- **Answer-metric limitation.** Answer F1 is the only answer metric. It does not credit paraphrases or abbreviations: in the integration check (D11) the answer `GRU` for the gold *Gated Recurrent Units* scored 0.11, and abstractive questions have the lowest F1 (`SEC+H` 0.232 on test). An LLM-as-judge score was planned as a COULD item and moved to future work on 2026-11-30. The chunkers are compared under the same metric, so this affects the absolute scores, not which strategy ranks higher; the thesis states it as a limitation.
 
 ### D8. Experiment matrix and protocol
 

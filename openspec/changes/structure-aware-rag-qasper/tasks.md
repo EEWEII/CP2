@@ -103,8 +103,9 @@ Note: 12.2 reran `l1-test-SEC+H-dense-B1000` and `l2-test-SEC+H-dense-B1000` int
 
 ## 13. Optional extensions [COULD]
 
-- [ ] 13.1 Implement `HIER` (retrieve with `P`, expand to the `SEC` parent within the budget) with tests for budget compliance, then add it to the Level 1/Level 2 matrix. Verify with tests and completed run directories.
-- [ ] 13.2 Add an LLM-as-judge score for abstractive answers. Verify with a judged sample of 50 validation answers and a reported agreement check against F1.
+Note: both COULD items were moved to future work on 2026-11-30, so that the remaining time goes to the thesis (proposal, Priorities):
+- 13.1 `HIER` (retrieve with `P`, expand to the `SEC` parent within the budget). `SEC` and `P` barely differ on test (design D7), so a small-to-big variant is unlikely to change the conclusions.
+- 13.2 LLM-as-judge for abstractive answers. Answer F1 stays the only answer metric; its blind spot for paraphrases and abbreviations is a thesis limitation (design D7).
 
 ## Workflow follow-up
 
