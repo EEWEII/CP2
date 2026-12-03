@@ -64,8 +64,9 @@ costs no API call.
   budget, the app says so. The answer is `Unanswerable` when the retrieved text does
   not contain the answer. Questions and answers are kept in order for the current paper.
 - **Sidebar.**
-  - *Chunking strategy*: `SEC+H` (default), `SEC`, `P`, `F`, `SEM`, with the tuned
-    parameters from `experiments/configs/final/`. Changing it re-chunks and re-indexes
+  - *Chunking strategy*: Section+Heading (`SEC+H`, default), Section (`SEC`), Paragraph
+    (`P`), Fixed-size (`F`) and Semantic (`SEM`), with the tuned parameters from
+    `experiments/configs/final/`. The page shows the names; the code ids stay internal. Changing it re-chunks and re-indexes
     the current paper, and later answers use the new chunks. Earlier answers keep the
     strategy they were made with, which is shown under each answer.
   - *Retrieval budget*: tokens of paper content given to the model (default 1000).

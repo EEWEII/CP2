@@ -44,5 +44,8 @@ def test_with_a_key_questions_wait_for_an_upload(monkeypatch):
 def test_sidebar_defaults_are_the_best_evaluated_configuration(monkeypatch):
     app = _run(monkeypatch, key="sk-test")
     assert app.sidebar.selectbox[0].value == "SEC+H"
+    # The interface shows strategy names, not the code ids.
+    assert app.sidebar.selectbox[0].options == [
+        "Section+Heading (default)", "Section", "Paragraph", "Fixed-size", "Semantic"]
     assert app.sidebar.select_slider[0].value == 1000
     assert app.sidebar.toggle[0].value is False

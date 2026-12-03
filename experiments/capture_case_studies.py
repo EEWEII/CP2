@@ -18,7 +18,7 @@ Cases (see ``docs/case-studies/README.md``):
 3. A list question (ten datasets) answered and cited from the paper.
 4. A question the paper does not answer (``Unanswerable``).
 5. Strategy comparison: the same question with ``SEC+H`` and with ``F``, retrieved
-   chunks shown.
+   chunks shown. The app shows them by name (Section+Heading, Fixed-size).
 """
 
 from __future__ import annotations
@@ -114,6 +114,7 @@ def expand(page: Page, pattern: str, last: bool = False) -> None:
 
 
 def choose_strategy(page: Page, strategy: str) -> None:
+    """Select a strategy by the name the app shows (for example ``Fixed-size``)."""
     page.get_by_test_id("stSelectbox").click()
     page.get_by_role("option", name=strategy, exact=True).click()
     wait_idle(page)
@@ -171,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
             log["case5_sec_h"]["retrieved"] = page.locator(
                 '[data-testid="stExpander"]').last.inner_text()
             clear_history(page)
-            choose_strategy(page, "F")
+            choose_strategy(page, "Fixed-size")
             log["case5_f"] = {"answer": ask(page, Q_BASELINE)}
             expand(page, r"All \d+ retrieved chunks", last=True)
             log["case5_f"]["screenshot"] = shot(page, "case5-strategy-F")

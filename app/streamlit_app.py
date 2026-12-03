@@ -24,6 +24,9 @@ ENV_FILE = ROOT / ".env"
 CACHE_DIR = ROOT / "cache"
 
 BUDGET_OPTIONS = (250, 500, 750, 1000, 1500, 2000, 3000)
+# Names shown in the interface; the code ids stay internal (as in the thesis report).
+STRATEGY_NAMES = {"SEC+H": "Section+Heading", "SEC": "Section", "P": "Paragraph",
+                  "F": "Fixed-size", "SEM": "Semantic"}
 STRATEGY_HELP = {
     "SEC+H": "Section-aware chunks with a 'title > section' heading prefix (best evaluated)",
     "SEC": "Paragraphs merged within one section, never crossing sections",
@@ -97,7 +100,7 @@ def _process_upload(data: bytes, filename: str, strategy: str) -> None:
             paper = paper_qa.load_paper(data, filename, cache=_parsed_cache())
             st.write(f"Found {paper.num_sections} sections and "
                      f"{paper.document.num_paragraphs} paragraphs.")
-            st.write(f"Chunking with {strategy} and embedding the chunks...")
+            st.write(f"Chunking with {STRATEGY_NAMES[strategy]} and embedding the chunks...")
             index = paper_qa.build_index(paper, strategy, _retriever(), counter=default_counter())
         except ParseError as exc:
             state.upload_error = f"The paper could not be read: {exc}"
@@ -109,12 +112,13 @@ def _process_upload(data: bytes, filename: str, strategy: str) -> None:
             status.update(label=f"Could not read {filename}", state="error", expanded=False)
             return
         state.paper, state.index = paper, index
-        status.update(label=f"Ready: {len(index.chunks)} {strategy} chunks", state="complete",
+        status.update(label=f"Ready: {len(index.chunks)} {STRATEGY_NAMES[strategy]} chunks",
+                      state="complete",
                       expanded=False)
 
 
 def _reindex(strategy: str) -> None:
-    with st.spinner(f"Re-chunking and re-indexing the paper with {strategy}..."):
+    with st.spinner(f"Re-chunking and re-indexing the paper with {STRATEGY_NAMES[strategy]}..."):
         state.index = paper_qa.build_index(state.paper, strategy, _retriever(),
                                            counter=default_counter())
 
@@ -135,7 +139,7 @@ def _render_answer(answer: paper_qa.PaperAnswer, show_retrieved: bool) -> None:
         st.markdown(md(answer.question))
     with st.chat_message("assistant"):
         st.markdown(f"**{md(answer.labelled_answer())}**")
-        st.caption(f"{answer.strategy}, budget {answer.budget} tokens, "
+        st.caption(f"{STRATEGY_NAMES[answer.strategy]}, budget {answer.budget} tokens, "
                    f"{len(answer.evidence)} chunks retrieved"
                    + (" (cached answer)" if answer.cached else ""))
         if answer.answer == UNANSWERABLE:
@@ -164,7 +168,8 @@ with st.sidebar:
         "Chunking strategy",
         paper_qa.STRATEGIES,
         index=paper_qa.STRATEGIES.index(paper_qa.DEFAULT_STRATEGY),
-        format_func=lambda s: f"{s} (default)" if s == paper_qa.DEFAULT_STRATEGY else s,
+        format_func=lambda s: (f"{STRATEGY_NAMES[s]} (default)" if s == paper_qa.DEFAULT_STRATEGY
+                               else STRATEGY_NAMES[s]),
         help="Changing the strategy re-chunks and re-indexes the current paper.",
     )
     st.caption(STRATEGY_HELP[strategy])
@@ -216,7 +221,7 @@ if paper is not None:
     cols = st.columns(3)
     cols[0].metric("Sections", paper.num_sections)
     cols[1].metric("Paragraphs", paper.document.num_paragraphs)
-    cols[2].metric(f"{index.strategy} chunks", len(index.chunks))
+    cols[2].metric(f"{STRATEGY_NAMES[index.strategy]} chunks", len(index.chunks))
     with st.expander("Detected sections"):
         st.markdown("\n".join(f"{i}. {md(name)} ({n} paragraphs)" for i, (name, n)
                               in enumerate(paper_qa.section_overview(paper), start=1)))
