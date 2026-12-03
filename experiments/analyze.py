@@ -58,6 +58,10 @@ L1_METRICS = ("evidence_recall", "any_hit", "mrr")
 METRIC_LABELS = {"evidence_recall": "Recall", "any_hit": "Any-Hit", "mrr": "MRR", "f1": "Answer F1"}
 KEY_PAIRS = (("SEC+H", "F"), ("SEC", "P"), ("SEC+H", "SEC"), ("SEC+H", "SEM"))
 REFERENCES = ("no-context", "oracle")
+# Names shown in figure legends (the report's short strategy names). Display only:
+# data, computation and the Markdown/JSON tables keep the code ids.
+DISPLAY_NAMES = {"F": "Fixed-size", "SEM": "Semantic", "P": "Paragraph", "SEC": "Section",
+                 "SEC+H": "Section+Heading", "no-context": "No context", "oracle": "Oracle"}
 
 # Categorical slots 1-5 of the dataviz reference palette, in fixed strategy order
 # (validated: adjacent CVD dE >= 11.8, normal-vision dE >= 20.5 on white). Four slots
@@ -303,7 +307,8 @@ def answer_type_analysis(runs: Mapping[str, Path]) -> tuple[dict, list[str]]:
         "",
         "## Abstention on answerable questions",
         "",
-        "`Unanswerable` answers to questions that at least one annotator answered.",
+        "`Unanswerable` answers to questions that every annotator answered (no annotator "
+        "marked them unanswerable).",
         "",
     ]
     rows = [[f"`{s}`" if s in STRATEGIES else f"*{s}*",
@@ -448,7 +453,7 @@ def _line_panel(ax, xs, series: Mapping[str, Sequence[float]], title: str, xlabe
     """One line per strategy; identity is carried by colour, marker shape and the legend."""
     for s, ys in series.items():
         ax.plot(xs, ys, color=COLORS[s], linewidth=2, marker=MARKERS[s], markersize=7,
-                markeredgecolor="white", markeredgewidth=1.5, label=s)
+                markeredgecolor="white", markeredgewidth=1.5, label=DISPLAY_NAMES[s])
     ax.set_title(title, fontsize=10, color=TEXT, loc="left")
     ax.set_xlabel(xlabel, fontsize=9, color=TEXT_2)
     _style(ax)
@@ -497,11 +502,11 @@ def make_figures(l1: Mapping, l2: Mapping, thr: Mapping, rq4: Mapping, figures: 
     for i, s in enumerate(STRATEGIES):
         xs = [g + (i - 2) * width for g in range(len(groups))]
         ax.bar(xs, [f1_of(s, g) for g in groups], width=width, color=COLORS[s],
-               edgecolor="white", linewidth=1, label=s)
+               edgecolor="white", linewidth=1, label=DISPLAY_NAMES[s])
     for ref, style in (("oracle", "--"), ("no-context", ":")):
         for gi, g in enumerate(groups):
             ax.hlines(f1_of(ref, g), gi - 2.6 * width, gi + 2.6 * width, colors=REF_GRAY,
-                      linestyles=style, linewidth=1.5, label=ref if gi == 0 else None)
+                      linestyles=style, linewidth=1.5, label=DISPLAY_NAMES[ref] if gi == 0 else None)
     ax.set_xticks(range(len(groups)), labels)
     ax.set_ylim(0, 1.05)
     ax.set_ylabel("Answer F1", fontsize=9, color=TEXT_2)
@@ -518,7 +523,7 @@ def make_figures(l1: Mapping, l2: Mapping, thr: Mapping, rq4: Mapping, figures: 
     series = {s: [thr["metrics"][l1_name(s, "dense", 1000)][str(t)]["evidence_recall"] for t in TAUS]
               for s in STRATEGIES}
     _line_panel(ax, list(TAUS), series, "Evidence Recall@1000 vs coverage threshold (dense)",
-                "Coverage threshold tau")
+                "Coverage threshold τ")
     ax.set_ylim(*_data_ylim(series))
     ax.set_xticks(TAUS)
     ax.set_ylabel("Evidence Recall@1000", fontsize=9, color=TEXT_2)
@@ -536,7 +541,8 @@ def make_figures(l1: Mapping, l2: Mapping, thr: Mapping, rq4: Mapping, figures: 
     for i, s in enumerate(("F", "SEC+H")):
         xs = [k + (i - 0.5) * width for k in range(len(sources))]
         values = [by_key[(src, s)] for src in sources]
-        ax.bar(xs, values, width=width, color=COLORS[s], edgecolor="white", linewidth=1, label=s)
+        ax.bar(xs, values, width=width, color=COLORS[s], edgecolor="white", linewidth=1,
+               label=DISPLAY_NAMES[s])
         for x, v in zip(xs, values, strict=True):
             ax.text(x, v + 0.01, f"{v:.3f}", ha="center", fontsize=8, color=TEXT)
     ax.set_xticks(range(len(sources)), [source_labels[s] for s in sources])

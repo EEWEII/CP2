@@ -12,7 +12,11 @@ Docling parsing, `SEC+H` chunks (target 128), bge-base-en-v1.5 dense retrieval, 
 The screenshots were taken on 2026-11-27 by `experiments/capture_case_studies.py`,
 which starts the app and drives it in headless Microsoft Edge with Playwright. The text
 of every answer is saved in `capture_log.json`. Rerunning the script reproduces the
-screenshots; answers come from the LLM cache.
+screenshots; answers come from the LLM cache. On 2026-12-03 the app was changed to show
+strategy names instead of code ids (Section+Heading for `SEC+H`, Fixed-size for `F`),
+and the case screenshots were retaken: the answers and retrieved chunks are unchanged,
+and each answer is now marked *(cached answer)*. The two integration-check screenshots
+(`e2e-pass.png`, `e2e-fail.png`) are from 2026-11-27 and still show the code ids.
 
 ## Case 1: Uploading a paper
 

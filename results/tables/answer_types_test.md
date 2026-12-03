@@ -16,7 +16,7 @@ Built by `experiments/analyze.py` from the Level 2 test runs and the Level 1 den
 
 ## Abstention on answerable questions
 
-`Unanswerable` answers to questions that at least one annotator answered.
+`Unanswerable` answers to questions that every annotator answered (no annotator marked them unanswerable).
 
 | Run | `Unanswerable` / answerable | Rate |
 |---|---:|---:|
